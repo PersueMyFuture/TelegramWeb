@@ -34,3 +34,14 @@ subprojects {
         }
     }
 }
+
+// 在根 build.gradle 中添加
+subprojects {
+    plugins.withId('com.android.library') {
+        android {
+            buildFeatures {
+                buildConfig = true
+            }
+        }
+    }
+}
