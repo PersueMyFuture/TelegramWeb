@@ -17,7 +17,32 @@ jobs:
       ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
       ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
 
-    steps:
+    steps:   
+      - name: Enable buildConfig for all library modules
+        run: |
+          # 在根目录 build.gradle 末尾注入 subprojects 配置
+          cat >> build.gradle <<'EOF'
+
+          // Auto-injected for AGP 9.0: enable buildConfig for all library modules
+          subprojects {
+              plugins.withId('com.android.library') {
+                  android {
+                      buildFeatures {
+                          buildConfig = true
+                      }
+                  }
+              }
+          }
+          EOF
+          echo "=== Injected buildConfig enablement ==="
+          tail -20 build.gradle
+      
+      - name: Clean deprecated AGP properties
+        run: |
+          sed -i 's/^android\.enableR8\.fullMode=/#&/' gradle.properties || true
+          sed -i 's/^android\.r8\.optimizedResourceShrinking=/#&/' gradle.properties || true
+          sed -i 's/^android\.enableJetifier=/#&/' gradle.properties || true
+      
       - name: Checkout code
         uses: actions/checkout@v4
         with:
@@ -76,31 +101,6 @@ jobs:
           echo "code=${VERSION_CODE}" >> $GITHUB_OUTPUT
           echo "sha=${COMMIT_SHA}" >> $GITHUB_OUTPUT
           echo "Version: ${VERSION_NAME} (${VERSION_CODE})"
-      
-      - name: Enable buildConfig for all library modules
-        run: |
-          # 在根目录 build.gradle 末尾注入 subprojects 配置
-          cat >> build.gradle <<'EOF'
-
-          // Auto-injected for AGP 9.0: enable buildConfig for all library modules
-          subprojects {
-              plugins.withId('com.android.library') {
-                  android {
-                      buildFeatures {
-                          buildConfig = true
-                      }
-                  }
-              }
-          }
-          EOF
-          echo "=== Injected buildConfig enablement ==="
-          tail -20 build.gradle
-      
-      - name: Clean deprecated AGP properties
-        run: |
-          sed -i 's/^android\.enableR8\.fullMode=/#&/' gradle.properties || true
-          sed -i 's/^android\.r8\.optimizedResourceShrinking=/#&/' gradle.properties || true
-          sed -i 's/^android\.enableJetifier=/#&/' gradle.properties || true
       
       # =========================
       # Debug 包（beta）— 默认关闭
