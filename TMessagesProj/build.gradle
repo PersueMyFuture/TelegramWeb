@@ -128,7 +128,11 @@ android {
     buildToolsVersion '36.0.0'
     ndkVersion "27.2.12479018"
 
-
+    // ... 其他配置
+    buildFeatures {
+        buildConfig = true // 为当前模块显式启用 BuildConfig 生成
+    }
+    
     externalNativeBuild {
         cmake {
             path 'jni/CMakeLists.txt'
