@@ -36,14 +36,9 @@ public class CacheByChatsController {
     }
 
     public static int getDefault(int type) {
-        if (type == KEEP_MEDIA_TYPE_USER) {
+        if (type == KEEP_MEDIA_TYPE_USER || type == KEEP_MEDIA_TYPE_GROUP
+                || type == KEEP_MEDIA_TYPE_CHANNEL || type == KEEP_MEDIA_TYPE_STORIES) {
             return KEEP_MEDIA_FOREVER;
-        } else if (type == KEEP_MEDIA_TYPE_GROUP) {
-            return KEEP_MEDIA_ONE_MONTH;
-        } else if (type == KEEP_MEDIA_TYPE_CHANNEL) {
-            return KEEP_MEDIA_ONE_WEEK;
-        } else if (type == KEEP_MEDIA_TYPE_STORIES) {
-            return KEEP_MEDIA_TWO_DAY;
         }
         return SharedConfig.keepMedia;
     }
