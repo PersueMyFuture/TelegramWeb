@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.os.Build;
+import android.util.Log;
 import android.util.Base64;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -143,10 +144,11 @@ public class QRLoginSheet extends BottomSheet {
         req.api_id = BuildVars.APP_ID;
         req.api_hash = BuildVars.APP_HASH;
         ConnectionsManager connectionsManager = activity.getConnectionsManager();
-        int flags = ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagEnableUnauthorized | ConnectionsManager.RequestFlagTryDifferentDc;
+        int flags = ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagEnableUnauthorized;
         if (dcId != 0) {
             connectionsManager.sendRequest(req, this::onTokenResponse, null, null, null, flags, dcId, ConnectionsManager.ConnectionTypeGeneric, true);
         } else {
+            Log.d("QRLogin", "exportLoginToken dc=" + dcId);
             connectionsManager.sendRequest(req, this::onTokenResponse, flags);
         }
     }
@@ -157,6 +159,7 @@ public class QRLoginSheet extends BottomSheet {
                 return;
             }
             if (error != null) {
+                Log.d("QRLogin", "export error " + error.text + " code=" + error.code);
                 showError(error.text);
                 return;
             }
@@ -164,12 +167,14 @@ public class QRLoginSheet extends BottomSheet {
                 showError(null);
                 return;
             }
+            Log.d("QRLogin", "export response " + response.getClass().getSimpleName());
             if (response instanceof TLRPC.TL_auth_loginToken) {
                 TLRPC.TL_auth_loginToken token = (TLRPC.TL_auth_loginToken) response;
                 drawQrCode(token);
                 AndroidUtilities.cancelRunOnUIThread(pollRunnable);
                 AndroidUtilities.runOnUIThread(pollRunnable, 1000);
             } else if (response instanceof TLRPC.TL_auth_loginTokenMigrateTo) {
+                Log.d("QRLogin", "migrate to dc " + ((TLRPC.TL_auth_loginTokenMigrateTo) response).dc_id);
                 requestToken(((TLRPC.TL_auth_loginTokenMigrateTo) response).dc_id);
             } else if (response instanceof TLRPC.TL_auth_loginTokenSuccess) {
                 handleSuccess(((TLRPC.TL_auth_loginTokenSuccess) response).authorization);
@@ -194,6 +199,7 @@ public class QRLoginSheet extends BottomSheet {
     }
 
     private void handleSuccess(TLRPC.auth_Authorization authorization) {
+        Log.d("QRLogin", "success auth=" + (authorization == null ? "null" : authorization.getClass().getSimpleName()));
         if (finished) {
             return;
         }
@@ -250,7 +256,7 @@ public class QRLoginSheet extends BottomSheet {
                         byte[] token = Base64.decode(code, Base64.URL_SAFE);
                         TLRPC.TL_auth_importLoginToken req = new TLRPC.TL_auth_importLoginToken();
                         req.token = token;
-                        int flags = ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagEnableUnauthorized | ConnectionsManager.RequestFlagTryDifferentDc;
+                        int flags = ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagEnableUnauthorized;
                         activity.getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                             scanning = false;
                             if (error != null) {
