@@ -3,7 +3,7 @@ name: Build Telegram APKs (release + web + beta, arm64)
 on:
   workflow_dispatch:
   push:
-    branches: [ master, main, TGX-Login ]
+    branches: [ TGX-Login ]
 
 permissions:
   contents: write
