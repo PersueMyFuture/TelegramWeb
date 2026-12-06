@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.os.Build;
+import android.os.Bundle;
 import android.util.Log;
 import android.util.Base64;
 import android.util.TypedValue;
@@ -15,6 +16,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.SerializedData;
+import org.telegram.messenger.Utilities;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
@@ -23,6 +26,7 @@ import org.telegram.messenger.TelegramQRCodeWriter;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.tl.TL_account;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionIntroActivity;
 import org.telegram.ui.ActionBar.Theme;
@@ -160,6 +164,10 @@ public class QRLoginSheet extends BottomSheet {
             }
             if (error != null) {
                 Log.d("QRLogin", "export error " + error.text + " code=" + error.code);
+                if (error.text != null && error.text.contains("SESSION_PASSWORD_NEEDED")) {
+                    handlePasswordNeeded();
+                    return;
+                }
                 showError(error.text);
                 return;
             }
@@ -180,6 +188,32 @@ public class QRLoginSheet extends BottomSheet {
                 handleSuccess(((TLRPC.TL_auth_loginTokenSuccess) response).authorization);
             }
         });
+    }
+
+    private void handlePasswordNeeded() {
+        TL_account.getPassword req = new TL_account.getPassword();
+        activity.getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (finished) {
+                return;
+            }
+            if (error != null || !(response instanceof TL_account.Password)) {
+                showError(error == null ? null : error.text);
+                return;
+            }
+            TL_account.Password password = (TL_account.Password) response;
+            if (!TwoStepVerificationActivity.canHandleCurrentPassword(password, true)) {
+                showError(null);
+                return;
+            }
+            Bundle bundle = new Bundle();
+            SerializedData data = new SerializedData(password.getObjectSize());
+            password.serializeToStream(data);
+            bundle.putString("password", Utilities.bytesToHex(data.toByteArray()));
+            finished = true;
+            AndroidUtilities.cancelRunOnUIThread(pollRunnable);
+            dismiss();
+            activity.openPasswordPage(bundle);
+        }), ConnectionsManager.RequestFlagEnableUnauthorized | ConnectionsManager.RequestFlagWithoutLogin);
     }
 
     private void drawQrCode(TLRPC.TL_auth_loginToken token) {
@@ -260,7 +294,11 @@ public class QRLoginSheet extends BottomSheet {
                         activity.getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                             scanning = false;
                             if (error != null) {
-                                showError(error.text);
+                                if (error.text != null && error.text.contains("SESSION_PASSWORD_NEEDED")) {
+                                    handlePasswordNeeded();
+                                } else {
+                                    showError(error.text);
+                                }
                             } else if (response instanceof TLRPC.TL_auth_loginTokenSuccess) {
                                 handleSuccess(((TLRPC.TL_auth_loginTokenSuccess) response).authorization);
                             } else if (response instanceof TLRPC.TL_auth_loginToken) {
