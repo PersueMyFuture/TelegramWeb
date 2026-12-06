@@ -1,4 +1,4 @@
-name: Build Telegram APK (web with TGX Login Api, arm64)
+name: Build Telegram APK (web + beta standalone, arm64)
 
 on:
   workflow_dispatch:
@@ -10,14 +10,33 @@ permissions:
 
 jobs:
   build:
+    name: Standalone (${{ matrix.package }})
     runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      # 两个包名各自独立跑，任何一个失败/超时都不取消另一个
+      fail-fast: false
+      matrix:
+        include:
+          - package: org.telegram.messenger.web
+            suffix: .web
+            artifact: telegram-web
+          - package: org.telegram.messenger.beta
+            suffix: .beta
+            artifact: telegram-beta
 
     env:
       ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
       ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
       ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
 
-    steps:   
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
       - name: Enable buildConfig for all library modules
         run: |
           # 在根目录 build.gradle 末尾注入 subprojects 配置
@@ -36,18 +55,12 @@ jobs:
           EOF
           echo "=== Injected buildConfig enablement ==="
           tail -20 build.gradle
-      
+
       - name: Clean deprecated AGP properties
         run: |
           sed -i 's/^android\.enableR8\.fullMode=/#&/' gradle.properties || true
           sed -i 's/^android\.r8\.optimizedResourceShrinking=/#&/' gradle.properties || true
           sed -i 's/^android\.enableJetifier=/#&/' gradle.properties || true
-      
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          fetch-depth: 0
 
       - name: Ensure _sa icons in TMessagesProj_App
         run: |
@@ -101,36 +114,88 @@ jobs:
           echo "code=${VERSION_CODE}" >> $GITHUB_OUTPUT
           echo "sha=${COMMIT_SHA}" >> $GITHUB_OUTPUT
           echo "Version: ${VERSION_NAME} (${VERSION_CODE})"
-          
-      - name: Patch API credentials
+
+      # =========================
+      # 临时改动（只在本次 CI 工作区生效，不会提交回仓库）：
+      # 1. 把 standalone 构建类型的 applicationIdSuffix 改成当前包名
+      # 2. .beta 包注入登录用 APP_ID / APP_HASH
+      # =========================
+      - name: Prepare variant (${{ matrix.package }})
+        env:
+          PKG: ${{ matrix.package }}
+          SUFFIX: ${{ matrix.suffix }}
         run: |
-          python3 - <<'EOF'
+          python3 - <<'PY'
+          import os
+          import pathlib
           import re
-          path = 'TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java'
-          s = open(path).read()
 
-          # 替换 APP_ID（数字）
-          s = re.sub(r'(public static final int APP_ID = )\d+', r'\g<1>21724', s)
-          # 替换 APP_HASH（字符串）
-          s = re.sub(r'(public static final String APP_HASH = )"[^"]*"',
-                     r'\1"3e0cb5efcd52300aec5994fdfc5bdc16"', s)
+          pkg = os.environ["PKG"]
+          suffix = os.environ["SUFFIX"]
 
-          open(path, 'w').write(s)
-          print("BuildVars patched for Telegram X credentials")
-          EOF
+          # 1) standalone 构建类型使用目标包名后缀
+          gradle = pathlib.Path("TMessagesProj_App/build.gradle")
+          text = gradle.read_text()
+          match = re.search(r"(standalone\s*\{)(.*?)(\n    \})", text, re.S)
+          if not match:
+              raise SystemExit("未找到 TMessagesProj_App/build.gradle 中的 standalone 构建类型")
+          block = match.group(2)
+          new_block, count = re.subn(
+              r'(applicationIdSuffix\s+)"[^"]+"', rf'\1"{suffix}"', block, count=1
+          )
+          if count != 1:
+              raise SystemExit("standalone 构建类型中未找到 applicationIdSuffix")
+          gradle.write_text(text[:match.start(2)] + new_block + text[match.end(2):])
+
+          # 2) .beta 包临时注入 APP_ID / APP_HASH
+          if pkg == "org.telegram.messenger.beta":
+              bv = pathlib.Path("TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java")
+              src = bv.read_text()
+              src, id_count = re.subn(
+                  r"public static int APP_ID = \d+;",
+                  "public static int APP_ID = 21724;",
+                  src,
+              )
+              src, hash_count = re.subn(
+                  r'public static String APP_HASH = "[0-9a-fA-F]+";',
+                  'public static String APP_HASH = "3e0cb5efcd52300aec5994fdfc5bdc16";',
+                  src,
+              )
+              if id_count != 1 or hash_count != 1:
+                  raise SystemExit("BuildVars.java 中 APP_ID / APP_HASH 注入失败")
+              bv.write_text(src)
+
+          print(f"Target package: {pkg}")
+          PY
+          echo "=== applicationIdSuffix ==="
+          grep -n "applicationIdSuffix" TMessagesProj_App/build.gradle
+          echo "=== BuildVars APP_ID / APP_HASH ==="
+          grep -nE "APP_ID|APP_HASH" TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          echo "=== git diff ==="
+          git diff --stat && git diff
 
       # =========================
-      # Debug 包（beta）— 默认关闭
-      # 需要时取消下面两行的注释
+      # Standalone 包（web / beta 共用同一构建任务）
       # =========================
-      # - name: Build Debug APK (beta, arm64-v8a)
-      #   run: ./gradlew :TMessagesProj_App:assembleAfatDebug -Pandroid.injected.build.abi=arm64-v8a
-
-      # =========================
-      # Standalone 包（web）
-      # =========================
-      - name: Build Standalone APK (web, arm64-v8a)
+      - name: Build Standalone APK (${{ matrix.artifact }}, arm64-v8a)
         run: ./gradlew :TMessagesProj_App:assembleAfatStandalone -Pandroid.injected.build.abi=arm64-v8a -Pandroid.injected.testOnly=false
+
+      - name: Verify APK package name
+        run: |
+          APK=$(find TMessagesProj_App -path "*outputs/apk/*standalone*.apk" | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "::error::未找到 standalone APK"
+            exit 1
+          fi
+          AAPT2=$(find "${ANDROID_SDK_ROOT}/build-tools" -name aapt2 | sort -V | tail -n 1)
+          ACTUAL=$("$AAPT2" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          EXPECTED="${{ matrix.package }}"
+          echo "APK: $APK"
+          echo "Package: $ACTUAL (expected $EXPECTED)"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::APK 包名不符：$ACTUAL != $EXPECTED"
+            exit 1
+          fi
 
       - name: List all APK files
         run: find . -name "*.apk" -type f
@@ -141,17 +206,10 @@ jobs:
           VER="${{ steps.version.outputs.name }}"
           echo "Using version: ${VER}"
 
-          # Debug 包（beta）— 默认关闭
-          # find TMessagesProj_App -path "*intermediates/apk/*debug*.apk" \
-          #   -exec cp {} "release-assets/telegram-beta-${VER}-arm64.apk" \;
-          # find TMessagesProj_App -path "*outputs/apk/*debug*.apk" \
-          #   -exec cp {} "release-assets/telegram-beta-${VER}-arm64.apk" \;
-
-          # Standalone 包（web）
           find TMessagesProj_App -path "*intermediates/apk/*standalone*.apk" \
-            -exec cp {} "release-assets/telegram-web-${VER}-arm64.apk" \;
+            -exec cp {} "release-assets/${{ matrix.artifact }}-${VER}-arm64.apk" \;
           find TMessagesProj_App -path "*outputs/apk/*standalone*.apk" \
-            -exec cp {} "release-assets/telegram-web-${VER}-arm64.apk" \;
+            -exec cp {} "release-assets/${{ matrix.artifact }}-${VER}-arm64.apk" \;
 
           echo "Collected files:"
           ls -lh release-assets/
@@ -159,21 +217,22 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: telegram-x-arm64-${{ steps.version.outputs.name }}
+          name: ${{ matrix.artifact }}-arm64-${{ steps.version.outputs.name }}
           path: release-assets/*.apk
           if-no-files-found: error
 
       - name: Publish to Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: "v${{ steps.version.outputs.name }} (build ${{ github.run_number }})"
+          tag_name: build-${{ github.run_number }}-${{ matrix.artifact }}
+          name: "v${{ steps.version.outputs.name }} ${{ matrix.artifact }} (build ${{ github.run_number }})"
           body: |
             Telegram 编译产物
+            - 包名：${{ matrix.package }}
             - 上游版本号：${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }})
             - 上游 commit：${{ steps.version.outputs.sha }}
             - 架构：arm64-v8a
-            - `telegram-web-*-arm64.apk`：Standalone 包，包名 `.web`
+            - `${{ matrix.artifact }}-*-arm64.apk`：Standalone 构建
           files: release-assets/*.apk
           fail_on_unmatched_files: true
         env:
