@@ -298,7 +298,7 @@ jobs:
           fi
 
           {
-            echo "**构建形态：** 无混淆（R8 全关）· ABI：arm64-v8a · 签名 = 仓库 release.keystore"
+            echo "**构建形态：** 无混淆 · ABI：arm64-v8a · 签名 = 仓库 release.keystore"
             echo ""
             echo "**上游 commit：** [$COMMIT_SHA](https://github.com/PersueMyFuture/TelegramWeb/commit/$COMMIT_SHA) · 上游版本 $VERSION_NAME ($VERSION_CODE)"
             echo ""
