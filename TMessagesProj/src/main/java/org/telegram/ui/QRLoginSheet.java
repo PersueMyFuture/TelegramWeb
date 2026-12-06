@@ -151,15 +151,8 @@ public class QRLoginSheet extends BottomSheet {
         req.api_hash = BuildVars.APP_HASH;
         ConnectionsManager connectionsManager = activity.getConnectionsManager();
         int flags = ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagEnableUnauthorized;
-        if (dcId != 0) {
-            loginDcId = dcId;
-        }
-        if (loginDcId != 0) {
-            connectionsManager.sendRequest(req, this::onTokenResponse, null, null, null, flags, loginDcId, ConnectionsManager.ConnectionTypeGeneric, true);
-        } else {
-            Log.d("QRLogin", "exportLoginToken dc=" + dcId);
-            connectionsManager.sendRequest(req, this::onTokenResponse, flags);
-        }
+        Log.d("QRLogin", "exportLoginToken dc=" + dcId + " current=" + connectionsManager.getCurrentDatacenterId());
+        connectionsManager.sendRequest(req, this::onTokenResponse, flags);
     }
 
     private void onTokenResponse(TLObject response, TLRPC.TL_error error) {
@@ -196,8 +189,11 @@ public class QRLoginSheet extends BottomSheet {
                 Log.d("QRLogin", "refresh in " + delay + "s expires=" + token.expires);
                 AndroidUtilities.runOnUIThread(pollRunnable, delay * 1000);
             } else if (response instanceof TLRPC.TL_auth_loginTokenMigrateTo) {
-                Log.d("QRLogin", "migrate to dc " + ((TLRPC.TL_auth_loginTokenMigrateTo) response).dc_id);
-                requestToken(((TLRPC.TL_auth_loginTokenMigrateTo) response).dc_id);
+                int dcId = ((TLRPC.TL_auth_loginTokenMigrateTo) response).dc_id;
+                Log.d("QRLogin", "migrate to dc " + dcId);
+                loginDcId = dcId;
+                activity.getConnectionsManager().setDefaultDatacenterId(dcId);
+                requestToken(0);
             } else if (response instanceof TLRPC.TL_auth_loginTokenSuccess) {
                 handleSuccess(((TLRPC.TL_auth_loginTokenSuccess) response).authorization);
             }
@@ -230,11 +226,7 @@ public class QRLoginSheet extends BottomSheet {
             dismiss();
             activity.openPasswordPage(bundle);
         });
-        if (loginDcId != 0) {
-            activity.getConnectionsManager().sendRequest(req, passwordDelegate, null, null, null, flags, loginDcId, ConnectionsManager.ConnectionTypeGeneric, true);
-        } else {
-            activity.getConnectionsManager().sendRequest(req, passwordDelegate, flags);
-        }
+        activity.getConnectionsManager().sendRequest(req, passwordDelegate, flags);
     }
 
     private void drawQrCode(TLRPC.TL_auth_loginToken token) {
