@@ -128,6 +128,7 @@ import org.telegram.messenger.AuthTokensHelper;
 import org.telegram.messenger.BillingController;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.BuildVars;
+import org.telegram.messenger.TgxApiCredentials;
 import org.telegram.messenger.CallReceiver;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.Emoji;
@@ -2111,6 +2112,15 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 qrLoginView.setPadding(dp(12), dp(8), dp(12), dp(8));
                 qrLoginView.setOnClickListener(v -> QRLoginSheet.show(LoginActivity.this));
                 addView(qrLoginView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 12, 32, 0));
+
+                TextView apiSettingsView = new TextView(context);
+                apiSettingsView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+                apiSettingsView.setGravity(Gravity.CENTER);
+                apiSettingsView.setText(LocaleController.getString(R.string.LoginApiCredentials));
+                ThemeBind.textColor(apiSettingsView, Theme.key_windowBackgroundWhiteGrayText);
+                apiSettingsView.setPadding(dp(12), dp(2), dp(12), dp(8));
+                apiSettingsView.setOnClickListener(v -> TgxApiCredentials.showDialog(LoginActivity.this));
+                addView(apiSettingsView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 0, 32, 0));
             }
 
             countryButton = new TextViewSwitcher(context);

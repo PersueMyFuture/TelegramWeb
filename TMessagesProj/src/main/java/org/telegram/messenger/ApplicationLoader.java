@@ -299,6 +299,9 @@ public class ApplicationLoader extends Application {
 
         super.onCreate();
 
+        // Fork: apply user-defined api_id / api_hash before the network stack is initialised
+        TgxApiCredentials.apply(applicationContext);
+
         // The widget engine's isolated process has no files, network or accounts: none of the client starts there.
         if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {
             return;

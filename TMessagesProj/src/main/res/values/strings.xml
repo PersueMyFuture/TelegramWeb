@@ -12,6 +12,11 @@
     <string name="StartText">Please confirm your country code and enter your phone number.</string>
     <string name="StartTextPasskey">Please enter your phone number\nor **log in using passkey >**</string>
     <string name="LoginByQRCode">Log in with QR code</string>
+    <string name="LoginApiCredentials">API ID / API Hash</string>
+    <string name="LoginApiId">API ID</string>
+    <string name="LoginApiHash">API Hash (32 hex chars)</string>
+    <string name="LoginApiCredentialsInvalid">Invalid API ID or API Hash</string>
+    <string name="LoginApiCredentialsRestart">Saved, restarting…</string>
     <string name="LoginByQRCodeTitle">Log in with QR code</string>
     <string name="LoginByQRCodeDescription">Open Telegram on a device where you are already logged in, go to Settings &gt; Devices &gt; Link Desktop Device, and scan this code.</string>
     <string name="LoginByQRCodeWaiting">Waiting for confirmation…</string>
