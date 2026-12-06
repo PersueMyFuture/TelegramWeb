@@ -3,7 +3,7 @@ name: Build Telegram APKs (release + web + beta, arm64)
 on:
   workflow_dispatch:
   push:
-    branches: [ TGX-Login ]
+    branches: [ Pc-Login ]
 
 permissions:
   contents: write
@@ -34,13 +34,13 @@ jobs:
             task: assembleAfatStandalone
             suffix: ".web"
             file_suffix: "-web"
-          # standalone 包 + 临时登录 API，包名 org.telegram.messenger.beta
+          # standalone 包 + 官方 Pc 端登录 API，包名 org.telegram.messenger.beta
           - label: beta
             package: org.telegram.messenger.beta
             variant: standalone
             task: assembleAfatStandalone
             suffix: ".beta"
-            file_suffix: "-TgxLogin"
+            file_suffix: "-PcLogin"
 
     env:
       ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
@@ -171,12 +171,12 @@ jobs:
               src = bv.read_text()
               src, id_count = re.subn(
                   r"public static int APP_ID = \d+;",
-                  "public static int APP_ID = 21724;",
+                  "public static int APP_ID = 2040;",
                   src,
               )
               src, hash_count = re.subn(
                   r'public static String APP_HASH = "[0-9a-fA-F]+";',
-                  'public static String APP_HASH = "3e0cb5efcd52300aec5994fdfc5bdc16";',
+                  'public static String APP_HASH = "b18441a1ff607e10a989891a5462e627";',
                   src,
               )
               if id_count != 1 or hash_count != 1:
@@ -306,7 +306,7 @@ jobs:
             echo "| --- | --- | --- |"
             echo "| \`Telegram-${VERSION_NAME}-arm64.apk\` | \`org.telegram.messenger\` | 原版 release 包：无混淆，支持 FCM 消息推送 |"
             echo "| \`Telegram-${VERSION_NAME}-arm64-web.apk\` | \`org.telegram.messenger.web\` | Telegram Web（standalone 构建） |"
-            echo "| \`Telegram-${VERSION_NAME}-arm64-TgxLogin.apk\` | \`org.telegram.messenger.beta\` | Telegram Web（standalone 构建）+ 第三方 Telegram X 登录 API：可绕过官方付费短信登录限制，验证码发送到其他已登录的 app；其余功能与 web 包相同 |"
+            echo "| \`Telegram-${VERSION_NAME}-arm64-PcLogin.apk\` | \`org.telegram.messenger.beta\` | Telegram Web（standalone 构建）+ 使用官方 Pc 端登录 api，可绕过官方付费短信登录限制，验证码发送到其他已登录的 app；其余功能与 web 包相同 |"
             echo ""
             echo ""
             echo "<details>"

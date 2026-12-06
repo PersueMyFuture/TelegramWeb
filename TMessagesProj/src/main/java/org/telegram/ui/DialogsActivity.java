@@ -1560,6 +1560,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                 actionBar.setEnabled(true);
                                 filterTabsView.setEnabled(true);
                                 checkListLoad(viewPages[0]);
+                                if (!backAnimation && temporaryShowFolderTabs && viewPages[0].selectedType != 0) {
+                                    AndroidUtilities.cancelRunOnUIThread(hideTemporaryFolderTabsRunnable);
+                                    AndroidUtilities.runOnUIThread(hideTemporaryFolderTabsRunnable, 350);
+                                }
                             }
                         });
                         tabsAnimation.start();

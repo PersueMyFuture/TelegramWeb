@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | `Telegram-{version}-arm64.apk` | `org.telegram.messenger` | 原版 release 包。无混淆，走官方 FCM 推送通道（`google-services.json` 已包含该包名），适合日常使用与对照测试 |
 | `Telegram-{version}-arm64-web.apk` | `org.telegram.messenger.web` | Telegram Web 的 standalone 构建，不依赖 GMS 也能独立运行，用于 Web 客户端相关测试 |
-| `Telegram-{version}-arm64-TgxLogin.apk` | `org.telegram.messenger.beta` | 与 `.web` 相同的 standalone 构建，但**临时注入**第三方 Telegram X 的登录 API：可绕过官方付费短信登录限制，把验证码发送到其他已登录的 app；其余功能与 web 包相同 |
+| `Telegram-{version}-arm64-PcLogin.apk` | `org.telegram.messenger.beta` | 与 `.web` 相同的 standalone 构建，但**临时注入**官方 Pc 端登录 API：可绕过官方付费短信登录限制，把验证码发送到其他已登录的 app；其余功能与 web 包相同 |
 
 三者可以同时安装在同一台设备上，互不覆盖。
 
@@ -27,11 +27,11 @@
 
 ## .beta 包的临时改动
 
-`.beta`（即 `TgxLogin` 包）在 CI 工作区内临时改写 `BuildVars.java` 的 `APP_ID` / `APP_HASH`，改用**第三方 Telegram X 的登录 API**，**不会提交回仓库**：
+`.beta`（即 `PcLogin` 包）在 CI 工作区内临时改写 `BuildVars.java` 的 `APP_ID` / `APP_HASH`，改用**官方 Pc 端登录 API**，**不会提交回仓库**：
 
 ```java
-public static int APP_ID = 21724;
-public static String APP_HASH = "3e0cb5efcd52300aec5994fdfc5bdc16";
+public static int APP_ID = 2040;
+public static String APP_HASH = "b18441a1ff607e10a989891a5462e627";
 ```
 
 - 作用：绕过官方付费短信登录限制，验证码会发送到其他已登录的 app
@@ -58,7 +58,7 @@ public static String APP_HASH = "3e0cb5efcd52300aec5994fdfc5bdc16";
 
 ## 构建与发布
 
-- 触发方式：push 到 `master` / `main` / `TGX-Login`，或手动 `workflow_dispatch`
+- 触发方式：push 到 `Pc-Login`，或手动 `workflow_dispatch`（`master` / `main` 的提交不会触发构建）
 - Actions 中会同时出现三个独立的编译 job：
   - `org.telegram.messenger (release)`
   - `org.telegram.messenger.web (standalone)`
@@ -73,7 +73,7 @@ public static String APP_HASH = "3e0cb5efcd52300aec5994fdfc5bdc16";
 ```
 Telegram-{version}-arm64.apk            # org.telegram.messenger
 Telegram-{version}-arm64-web.apk        # org.telegram.messenger.web
-Telegram-{version}-arm64-TgxLogin.apk   # org.telegram.messenger.beta
+Telegram-{version}-arm64-PcLogin.apk    # org.telegram.messenger.beta
 ```
 
 ## 签名
@@ -88,7 +88,7 @@ Telegram-{version}-arm64-TgxLogin.apk   # org.telegram.messenger.beta
 ## 上游
 
 - 上游仓库：<https://github.com/DrKLO/Telegram>
-- 构建分支：`TGX-Login`（默认使用 `master`）
+- 构建分支：`Pc-Login`（默认使用 `master`）
 
 ## 说明
 
