@@ -39,6 +39,23 @@ public static String APP_HASH = "3e0cb5efcd52300aec5994fdfc5bdc16";
 - `.web` 包仅改变 `applicationIdSuffix`，不碰 `BuildVars.java`
 - 原版 `org.telegram.messenger` 包完全不动 `BuildVars.java`，使用官方 API 与 FCM
 
+## 扫码登录（QR Login）
+
+三个包都在登录页新增了二维码登录，入口是手机号输入页下方的 **Log in with QR code**：
+
+- 二维码登录：在另一部已登录的 Telegram 里打开「设置 → 设备 → 关联桌面设备」，扫描本机二维码即可登录；账号开启二步验证时会接着弹出密码页，校验通过后完成登录
+- 反向扫码：登录页的「Scan QR code」可打开摄像头，扫描其他设备展示的 `tg://login?token=...` 二维码来完成登录
+- 本地相册：扫码界面支持从相册选图识别二维码（相册按钮），方便导入截图；已登录账号在「设备 → 关联桌面设备」的扫码页同样支持相册选图
+- 二维码每 30 秒过期，界面在到期前 5 秒才重绘，避免扫到临期码；同时以 4 秒间隔轻量轮询登录状态，扫码确认后能快速进入下一步
+
+实现要点（`TMessagesProj/src/main/java/org/telegram/ui/`）：
+
+- `QRLoginSheet.java`：二维码登录的底部弹层，使用 `auth.exportLoginToken` 生成 `tg://login?token=` 二维码，`auth.importLoginToken` 处理扫码结果
+- 收到 `auth.loginTokenMigrateTo` 后调用 `setDefaultDatacenterId` 切换默认 DC，保证后续的二步验证 `account.getPassword` / `auth.checkPassword` 在同一 DC 上完成
+- 收到 `SESSION_PASSWORD_NEEDED` 时读取 `account.getPassword`，把 `TL_account.Password` 序列化后交给现有密码页（`LoginActivity.openPasswordPage`），复用官方 SRP 校验流程
+- `auth.loginTokenSuccess` 直接把 `auth.authorization` 交给 `LoginActivity.onAuthSuccess`，与手机号登录走同一条落库/初始化路径
+- `SessionsActivity.java` 的设备扫码入口改为带相册按钮
+
 ## 构建与发布
 
 - 触发方式：push 到 `master` / `main` / `TGX-Login`，或手动 `workflow_dispatch`
