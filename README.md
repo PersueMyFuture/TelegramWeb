@@ -56,6 +56,22 @@ public static String APP_HASH = "b18441a1ff607e10a989891a5462e627";
 - `auth.loginTokenSuccess` 直接把 `auth.authorization` 交给 `LoginActivity.onAuthSuccess`，与手机号登录走同一条落库/初始化路径
 - `SessionsActivity.java` 的设备扫码入口改为带相册按钮
 
+## 代理列表（分组 / 全选 / 剪贴板导入）
+
+「设置 → 数据和存储 → 代理」列表做了改造：
+
+- **IPv6 开关**挪到顶部「使用代理」开关下方，勾选后优先使用 IPv6 连接，失败自动回退 IPv4
+- **分组方式**：列表顶部可选「按最近连接时间 / 按可用性 / 按导入时间」分组
+  - 最近连接时间与导入时间分组：三天内 / 一周内 / 一月内 / 超过一月 / 从未
+  - 可用性分组：优（延迟 < 200ms）/ 良（200–500ms）/ 差（> 500ms）/ 不可用
+- 每个分组标题右侧有 **Select all**，一键选中/取消整组；点标题折叠/展开该组，长按标题也能全选
+- 底部新增 **Import from clipboard**：读取剪贴板中的 `tg://proxy?...` 链接（支持多行、逗号/分号/空格分隔）批量导入
+
+实现要点：
+
+- `TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java`：`buildProxyRows()` 负责分组与排序、`ProxyGroupCell` 是分组标题单元格、`importProxiesFromClipboard()` 处理批量导入
+- `TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java`：`ProxyInfo` 新增 `importTime` / `lastConnectedTime`，代理列表存储 schema 升到 v4（旧数据按「从未」处理）
+
 ## 构建与发布
 
 - 触发方式：push 到 `Pc-Login`，或手动 `workflow_dispatch`（`master` / `main` 的提交不会触发构建）
