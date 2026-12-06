@@ -31,12 +31,17 @@ public class TgxApiCredentials {
 
     public static void apply(Context context) {
         try {
-            SharedPreferences preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            Context ctx = context != null ? context : ApplicationLoader.applicationContext;
+            if (ctx == null) {
+                return;
+            }
+            SharedPreferences preferences = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             int id = preferences.getInt(KEY_ID, 0);
             String hash = preferences.getString(KEY_HASH, null);
             if (id > 0 && isHashValid(hash)) {
                 BuildVars.APP_ID = id;
                 BuildVars.APP_HASH = hash;
+                FileLog.d("tgx api credentials applied id=" + id);
             }
         } catch (Throwable e) {
             FileLog.e(e);
@@ -76,7 +81,8 @@ public class TgxApiCredentials {
             BuildVars.APP_ID = id;
             BuildVars.APP_HASH = hash;
         }
-        editor.apply();
+        FileLog.d("tgx api credentials saved id=" + id + " valid=" + (id > 0 && isHashValid(hash)));
+        editor.commit();
     }
 
     public static void restartApp(Context context) {
