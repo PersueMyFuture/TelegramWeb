@@ -197,6 +197,13 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 titleActionRunnable.run();
             }
         });
+        setOnLongClickListener(v -> {
+            if (isSearchFieldVisible() || titleLongClickRunnable == null) {
+                return false;
+            }
+            titleLongClickRunnable.run();
+            return true;
+        });
     }
 
     private boolean glassMode;
@@ -1838,6 +1845,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
     public void setTitleActionRunnable(Runnable action) {
         lastRunnable = titleActionRunnable = action;
+    }
+
+    private Runnable titleLongClickRunnable;
+
+    public void setTitleLongClickRunnable(Runnable action) {
+        titleLongClickRunnable = action;
     }
 
     boolean overlayTitleAnimationInProgress;

@@ -3477,6 +3477,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             actionBar.setCastShadows(false);
             actionBar.setClipContent(true);
         //}
+        actionBar.setTitleLongClickRunnable(() -> {
+            if (initialDialogsType != DIALOGS_TYPE_DEFAULT || inPreviewMode || searchIsShowed) {
+                return;
+            }
+            if (getMessagesController().getDialogFilters().size() <= 1) {
+                return;
+            }
+            temporaryShowFolderTabs = true;
+            updateFilterTabs(true, true);
+            AndroidUtilities.cancelRunOnUIThread(hideTemporaryFolderTabsRunnable);
+            AndroidUtilities.runOnUIThread(hideTemporaryFolderTabsRunnable, 8000);
+        });
         actionBar.setTitleActionRunnable(() -> {
             if (initialDialogsType != DIALOGS_TYPE_WIDGET) {
                 hideFloatingButton(false);
@@ -6805,6 +6817,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private boolean scrollBarVisible = true;
 
+    private boolean temporaryShowFolderTabs;
+    private final Runnable hideTemporaryFolderTabsRunnable = () -> {
+        if (!temporaryShowFolderTabs) {
+            return;
+        }
+        temporaryShowFolderTabs = false;
+        updateFilterTabs(true, true);
+    };
+
     private void showScrollbars(boolean show) {
         if (viewPages == null || scrollBarVisible == show) {
             return;
@@ -6829,7 +6850,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             filterOptions.dismiss();
             filterOptions = null;
         }
-        if (MessagesController.getGlobalMainSettings().getBoolean("hideAllFolders", false)) {
+        if (!temporaryShowFolderTabs && MessagesController.getGlobalMainSettings().getBoolean("hideAllFolders", false)) {
             canShowFilterTabsView = false;
             updateFilterTabsVisibility(animated);
             return;
