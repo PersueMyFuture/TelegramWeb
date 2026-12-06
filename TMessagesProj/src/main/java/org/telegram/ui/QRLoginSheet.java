@@ -23,8 +23,9 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.TelegramQRCodeWriter;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLObject;
+import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.SerializedData;
+import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_account;
 import org.telegram.ui.ActionBar.BottomSheet;
@@ -46,6 +47,7 @@ public class QRLoginSheet extends BottomSheet {
     private final TextView scanButton;
     private boolean scanning;
     private boolean finished;
+    private int loginDcId;
     private static QRLoginSheet currentSheet;
 
     private final Runnable pollRunnable = new Runnable() {
@@ -150,7 +152,10 @@ public class QRLoginSheet extends BottomSheet {
         ConnectionsManager connectionsManager = activity.getConnectionsManager();
         int flags = ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagEnableUnauthorized;
         if (dcId != 0) {
-            connectionsManager.sendRequest(req, this::onTokenResponse, null, null, null, flags, dcId, ConnectionsManager.ConnectionTypeGeneric, true);
+            loginDcId = dcId;
+        }
+        if (loginDcId != 0) {
+            connectionsManager.sendRequest(req, this::onTokenResponse, null, null, null, flags, loginDcId, ConnectionsManager.ConnectionTypeGeneric, true);
         } else {
             Log.d("QRLogin", "exportLoginToken dc=" + dcId);
             connectionsManager.sendRequest(req, this::onTokenResponse, flags);
@@ -180,7 +185,16 @@ public class QRLoginSheet extends BottomSheet {
                 TLRPC.TL_auth_loginToken token = (TLRPC.TL_auth_loginToken) response;
                 drawQrCode(token);
                 AndroidUtilities.cancelRunOnUIThread(pollRunnable);
-                AndroidUtilities.runOnUIThread(pollRunnable, 1000);
+                long now = System.currentTimeMillis() / 1000;
+                long delay = token.expires - now;
+                if (delay < 5) {
+                    delay = 5;
+                }
+                if (delay > 60) {
+                    delay = 60;
+                }
+                Log.d("QRLogin", "refresh in " + delay + "s expires=" + token.expires);
+                AndroidUtilities.runOnUIThread(pollRunnable, delay * 1000);
             } else if (response instanceof TLRPC.TL_auth_loginTokenMigrateTo) {
                 Log.d("QRLogin", "migrate to dc " + ((TLRPC.TL_auth_loginTokenMigrateTo) response).dc_id);
                 requestToken(((TLRPC.TL_auth_loginTokenMigrateTo) response).dc_id);
@@ -192,7 +206,9 @@ public class QRLoginSheet extends BottomSheet {
 
     private void handlePasswordNeeded() {
         TL_account.getPassword req = new TL_account.getPassword();
-        activity.getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+        int flags = ConnectionsManager.RequestFlagEnableUnauthorized | ConnectionsManager.RequestFlagWithoutLogin;
+        android.util.Log.d("QRLogin", "requesting password on dc " + loginDcId);
+        RequestDelegate passwordDelegate = (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (finished) {
                 return;
             }
@@ -213,7 +229,12 @@ public class QRLoginSheet extends BottomSheet {
             AndroidUtilities.cancelRunOnUIThread(pollRunnable);
             dismiss();
             activity.openPasswordPage(bundle);
-        }), ConnectionsManager.RequestFlagEnableUnauthorized | ConnectionsManager.RequestFlagWithoutLogin);
+        });
+        if (loginDcId != 0) {
+            activity.getConnectionsManager().sendRequest(req, passwordDelegate, null, null, null, flags, loginDcId, ConnectionsManager.ConnectionTypeGeneric, true);
+        } else {
+            activity.getConnectionsManager().sendRequest(req, passwordDelegate, flags);
+        }
     }
 
     private void drawQrCode(TLRPC.TL_auth_loginToken token) {
@@ -257,7 +278,6 @@ public class QRLoginSheet extends BottomSheet {
             message = message + "\n" + text;
         }
         statusView.setText(message);
-        AndroidUtilities.runOnUIThread(pollRunnable, 2000);
     }
 
     private void openScanner() {
