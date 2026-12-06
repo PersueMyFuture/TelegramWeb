@@ -182,9 +182,11 @@ jobs:
 
       - name: Verify APK package name
         run: |
-          APK=$(find TMessagesProj_App -path "*outputs/apk/*standalone*.apk" | head -n 1)
+          # AGP 9 的产物在 intermediates/apk/<flavor>/<buildType>/app.apk，
+          # 不同版本/本地环境下路径可能是 standalone 或 debug，这里直接找实际 APK。
+          APK=$(find TMessagesProj_App -name "*.apk" -type f | head -n 1)
           if [ -z "$APK" ]; then
-            echo "::error::未找到 standalone APK"
+            echo "::error::未找到 APK"
             exit 1
           fi
           AAPT2=$(find "${ANDROID_SDK_ROOT}/build-tools" -name aapt2 | sort -V | tail -n 1)
@@ -206,10 +208,13 @@ jobs:
           VER="${{ steps.version.outputs.name }}"
           echo "Using version: ${VER}"
 
-          find TMessagesProj_App -path "*intermediates/apk/*standalone*.apk" \
-            -exec cp {} "release-assets/${{ matrix.artifact }}-${VER}-arm64.apk" \;
-          find TMessagesProj_App -path "*outputs/apk/*standalone*.apk" \
-            -exec cp {} "release-assets/${{ matrix.artifact }}-${VER}-arm64.apk" \;
+          APK=$(find TMessagesProj_App -name "*.apk" -type f | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "::error::未找到 APK"
+            exit 1
+          fi
+          echo "Copying $APK"
+          cp "$APK" "release-assets/${{ matrix.artifact }}-${VER}-arm64.apk"
 
           echo "Collected files:"
           ls -lh release-assets/
