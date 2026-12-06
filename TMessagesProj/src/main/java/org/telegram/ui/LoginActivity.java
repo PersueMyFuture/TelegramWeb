@@ -1015,6 +1015,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 LoginActivityRegisterView registerView = (LoginActivityRegisterView) views[VIEW_REGISTER];
                 registerView.imageUpdater.openCamera();
             }
+        } else if (requestCode == ActionIntroActivity.CAMERA_PERMISSION_REQUEST_CODE) {
+            QRLoginSheet.onCameraPermissionResult(granted);
         } else if (requestCode == BasePermissionsActivity.REQUEST_CODE_EXTERNAL_STORAGE_FOR_AVATAR) {
             if (granted) {
                 LoginActivityRegisterView registerView = (LoginActivityRegisterView) views[VIEW_REGISTER];
