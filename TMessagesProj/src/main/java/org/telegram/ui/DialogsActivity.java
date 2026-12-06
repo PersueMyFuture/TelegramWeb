@@ -3486,8 +3486,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             temporaryShowFolderTabs = true;
             updateFilterTabs(true, true);
-            AndroidUtilities.cancelRunOnUIThread(hideTemporaryFolderTabsRunnable);
-            AndroidUtilities.runOnUIThread(hideTemporaryFolderTabsRunnable, 8000);
         });
         actionBar.setTitleActionRunnable(() -> {
             if (initialDialogsType != DIALOGS_TYPE_WIDGET) {
@@ -3593,6 +3591,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     switchToCurrentSelectedMode(true);
                     updateUnreadOnlyBanner(tab.id, true);
                     animatingForward = forward;
+                    if (temporaryShowFolderTabs) {
+                        AndroidUtilities.cancelRunOnUIThread(hideTemporaryFolderTabsRunnable);
+                        AndroidUtilities.runOnUIThread(hideTemporaryFolderTabsRunnable, 350);
+                    }
                 }
 
                 @Override
@@ -3624,6 +3626,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         checkListLoad(viewPages[0]);
                         viewPages[0].dialogsAdapter.resume();
                         viewPages[1].dialogsAdapter.pause();
+                        if (temporaryShowFolderTabs) {
+                            AndroidUtilities.cancelRunOnUIThread(hideTemporaryFolderTabsRunnable);
+                            AndroidUtilities.runOnUIThread(hideTemporaryFolderTabsRunnable, 350);
+                        }
                     }
                 }
 
@@ -6819,9 +6825,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private boolean temporaryShowFolderTabs;
     private final Runnable hideTemporaryFolderTabsRunnable = () -> {
-        if (!temporaryShowFolderTabs) {
-            return;
-        }
         temporaryShowFolderTabs = false;
         updateFilterTabs(true, true);
     };
