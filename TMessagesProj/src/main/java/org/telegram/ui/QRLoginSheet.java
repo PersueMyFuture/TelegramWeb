@@ -1,6 +1,9 @@
 package org.telegram.ui;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.os.Build;
 import android.util.Base64;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -20,6 +23,7 @@ import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.BottomSheet;
+import org.telegram.ui.ActionIntroActivity;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.LayoutHelper;
@@ -37,6 +41,7 @@ public class QRLoginSheet extends BottomSheet {
     private final TextView scanButton;
     private boolean scanning;
     private boolean finished;
+    private static QRLoginSheet currentSheet;
 
     private final Runnable pollRunnable = new Runnable() {
         @Override
@@ -52,7 +57,9 @@ public class QRLoginSheet extends BottomSheet {
         if (loginActivity == null || loginActivity.getParentActivity() == null) {
             return;
         }
-        new QRLoginSheet(loginActivity).show();
+        QRLoginSheet sheet = new QRLoginSheet(loginActivity);
+        currentSheet = sheet;
+        sheet.show();
     }
 
     private QRLoginSheet(LoginActivity loginActivity) {
@@ -110,6 +117,22 @@ public class QRLoginSheet extends BottomSheet {
         setApplyBottomPadding(true);
 
         requestToken(0);
+    }
+
+    @Override
+    public void dismiss() {
+        super.dismiss();
+        if (currentSheet == this) {
+            currentSheet = null;
+        }
+    }
+
+    public static void onCameraPermissionResult(boolean granted) {
+        QRLoginSheet sheet = currentSheet;
+        if (sheet == null || !granted) {
+            return;
+        }
+        sheet.openScanner();
     }
 
     private void requestToken(int dcId) {
@@ -198,15 +221,20 @@ public class QRLoginSheet extends BottomSheet {
     }
 
     private void openScanner() {
+        if (Build.VERSION.SDK_INT >= 23) {
+            LoginActivity parent = activity;
+            if (parent.getParentActivity() == null) {
+                return;
+            }
+            if (parent.getParentActivity().checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                parent.getParentActivity().requestPermissions(new String[]{Manifest.permission.CAMERA}, ActionIntroActivity.CAMERA_PERMISSION_REQUEST_CODE);
+                return;
+            }
+        }
         scanning = true;
         AndroidUtilities.cancelRunOnUIThread(pollRunnable);
         CameraScanActivity.showAsSheet(activity, true, CameraScanActivity.TYPE_QR_LOGIN, new CameraScanActivity.CameraScanActivityDelegate() {
             private boolean consumed;
-
-            @Override
-            public String getSubtitleText() {
-                return LocaleController.getString(R.string.LoginByQRCodeDescription);
-            }
 
             @Override
             public boolean processQr(String link, Runnable onLoadEnd) {
