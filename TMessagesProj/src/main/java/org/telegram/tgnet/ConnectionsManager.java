@@ -268,7 +268,7 @@ public class ConnectionsManager extends BaseController {
         } else {
             mainPreferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig" + currentAccount, Activity.MODE_PRIVATE);
         }
-        forceTryIpV6 = mainPreferences.getBoolean("forceTryIpV6", false);
+        forceTryIpV6 = mainPreferences.getBoolean("preferIpV6", false) || mainPreferences.getBoolean("forceTryIpV6", false);
         boolean userPremium = false;
         if (getUserConfig().getCurrentUser() != null) {
             userPremium = getUserConfig().getCurrentUser().premium;

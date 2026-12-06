@@ -1744,6 +1744,8 @@ public class MessagesController extends BaseController implements NotificationCe
         } else {
             pendingSuggestions = new HashSet<>();
         }
+        // TGX: never show the "add your birthday" banner in the chat list
+        pendingSuggestions.remove("BIRTHDAY_SETUP");
         if (dismissedSuggestions != null) {
             dismissedSuggestions = new HashSet<>(dismissedSuggestions);
         } else {
@@ -3562,7 +3564,7 @@ public class MessagesController extends BaseController implements NotificationCe
             canRevokePmInbox = config.revoke_pm_inbox;
             fpnvAllowed = config.fpnv_allowed;
             linkPrefix = config.me_url_prefix;
-            boolean forceTryIpV6 = config.force_try_ipv6;
+            boolean forceTryIpV6 = config.force_try_ipv6 || mainPreferences.getBoolean("preferIpV6", false);
             if (linkPrefix.endsWith("/")) {
                 linkPrefix = linkPrefix.substring(0, linkPrefix.length() - 1);
             }
@@ -9208,6 +9210,8 @@ public class MessagesController extends BaseController implements NotificationCe
      */
     private void applyServerSuggestions(ArrayList<String> pending, ArrayList<String> dismissed, TLRPC.TL_pendingSuggestion custom) {
         pendingSuggestions = pending != null ? new HashSet<>(pending) : new HashSet<>();
+        // TGX: never show the "add your birthday" banner in the chat list
+        pendingSuggestions.remove("BIRTHDAY_SETUP");
         if (dismissed != null) {
             dismissedSuggestions = new HashSet<>(dismissed);
         }
