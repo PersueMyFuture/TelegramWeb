@@ -59,7 +59,8 @@ public class SharedConfig {
      */
     private final static int PROXY_SCHEMA_V2 = 2;
     private final static int PROXY_SCHEMA_V3 = 3;
-    private final static int PROXY_CURRENT_SCHEMA_VERSION = PROXY_SCHEMA_V3;
+    private final static int PROXY_SCHEMA_V4 = 4;
+    private final static int PROXY_CURRENT_SCHEMA_VERSION = PROXY_SCHEMA_V4;
 
     public final static int PASSCODE_TYPE_PIN = 0,
             PASSCODE_TYPE_PASSWORD = 1;
@@ -379,9 +380,12 @@ public class SharedConfig {
         public boolean checking;
         public boolean available;
         public long availableCheckTime;
+        public long importTime;
+        public long lastConnectedTime;
 
         public ProxyInfo(@NonNull ProxySettings proxySettings) {
             settings = proxySettings;
+            importTime = System.currentTimeMillis();
         }
 
         private static ProxyInfo fromSerializedData(int version, InputSerializedData data) {
@@ -394,13 +398,14 @@ public class SharedConfig {
             final String secret = data.readString(false);
             builder.setSecret(secret);
 
-            final long ping, availableCheckTime;
+            final long ping, availableCheckTime, infoImportTime, infoLastConnectedTime;
             if (version >= PROXY_SCHEMA_V2) {
                 ping = data.readInt64(false);
                 availableCheckTime = data.readInt64(false);
             } else {
                 ping = availableCheckTime = 0;
             }
+            infoImportTime = infoLastConnectedTime = 0;
 
             if (version >= PROXY_SCHEMA_V3) {
                 builder.setType(ProxySettings.intToType(data.readInt32(false)));
@@ -408,10 +413,19 @@ public class SharedConfig {
                 builder.setType(TextUtils.isEmpty(secret) ? ProxySettings.Type.SOCKS5 : ProxySettings.Type.MTPROTO);
             }
 
+            if (version >= PROXY_SCHEMA_V4) {
+                infoImportTime = data.readInt64(false);
+                infoLastConnectedTime = data.readInt64(false);
+            } else {
+                infoImportTime = infoLastConnectedTime = 0;
+            }
+
             final ProxyInfo info = new ProxyInfo(builder.build());
             info.availableCheckTime = availableCheckTime;
             info.ping = ping;
             info.available = ping > 0;
+            info.importTime = infoImportTime;
+            info.lastConnectedTime = infoLastConnectedTime;
 
             return info;
         }
@@ -425,6 +439,8 @@ public class SharedConfig {
             data.writeInt64(ping);
             data.writeInt64(availableCheckTime);
             data.writeInt32(ProxySettings.typeToInt(settings.getType()));
+            data.writeInt64(importTime);
+            data.writeInt64(lastConnectedTime);
         }
     }
 
@@ -1433,7 +1449,7 @@ public class SharedConfig {
             if (count == -1) { // V2 or newer
                 int version = data.readByte(false);
 
-                if (version == PROXY_SCHEMA_V2 || version == PROXY_SCHEMA_V3) {
+                if (version == PROXY_SCHEMA_V2 || version == PROXY_SCHEMA_V3 || version == PROXY_SCHEMA_V4) {
                     count = data.readInt32(false);
 
                     for (int i = 0; i < count; i++) {
