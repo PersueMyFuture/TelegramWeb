@@ -20,7 +20,7 @@
 
 ## 无混淆说明
 
-- `minifyEnabled false`、`shrinkResources false`、R8 full mode 关闭，**不做任何代码混淆与资源压缩**
+- `minifyEnabled false`、`shrinkResources false`，**不做任何代码混淆与资源压缩**
 - 签名固定为仓库内 `release.keystore`，三个包共用
 - ABI 固定为 `arm64-v8a`
 - 未混淆的 APK 体积更大、启动略慢，但方法名/类名完整保留，便于调试与逆向分析
