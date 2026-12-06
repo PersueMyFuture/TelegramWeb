@@ -6829,6 +6829,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             filterOptions.dismiss();
             filterOptions = null;
         }
+        if (MessagesController.getGlobalMainSettings().getBoolean("hideAllFolders", false)) {
+            canShowFilterTabsView = false;
+            updateFilterTabsVisibility(animated);
+            return;
+        }
         final ArrayList<MessagesController.DialogFilter> filters = getMessagesController().getDialogFilters();
         if (filters.size() > 1) {
             if (force || filterTabsView.getVisibility() != View.VISIBLE) {

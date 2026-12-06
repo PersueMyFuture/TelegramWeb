@@ -691,6 +691,9 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
             presentFragment(new PremiumPreviewFragment("settings"));
         }) : LocaleController.getString(R.string.FolderShowTagsInfo)));
 
+        items.add(ItemInner.asCheck(LocaleController.getString(R.string.FilterHideAllFolders)).asHideFoldersRow());
+        items.add(ItemInner.asShadow(LocaleController.getString(R.string.FilterHideAllFoldersInfo)));
+
         if (adapter != null) {
             if (animated) {
                 adapter.setItems(oldItems, items);
@@ -797,6 +800,13 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
                 return;
             }
             if (item.viewType == VIEW_TYPE_CHECK) {
+                if (item.hideFolders) {
+                    boolean value = !MessagesController.getGlobalMainSettings().getBoolean("hideAllFolders", false);
+                    MessagesController.getGlobalMainSettings().edit().putBoolean("hideAllFolders", value).apply();
+                    ((TextCheckCell) view).setChecked(value);
+                    getNotificationCenter().postNotificationName(NotificationCenter.dialogFiltersUpdated);
+                    return;
+                }
                 if (!getUserConfig().isPremium()) {
                     showDialog(new PremiumFeatureBottomSheet(this, PremiumPreviewFragment.PREMIUM_FEATURE_FOLDER_TAGS, true));
                     return;
@@ -907,6 +917,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
         }
 
         CharSequence text;
+        boolean hideFolders;
         MessagesController.DialogFilter filter;
         int filterColor;
         TLRPC.TL_dialogFilterSuggested suggested;
@@ -944,6 +955,11 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
             ItemInner i = new ItemInner(VIEW_TYPE_CHECK);
             i.text = text;
             return i;
+        }
+
+        public ItemInner asHideFoldersRow() {
+            hideFolders = true;
+            return this;
         }
 
         @Override
@@ -1199,8 +1215,13 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
                 }
                 case VIEW_TYPE_CHECK: {
                     TextCheckCell cell = (TextCheckCell) holder.itemView;
-                    cell.setTextAndCheck(item.text, getMessagesController().folderTags, divider);
-                    cell.setCheckBoxIcon(!getUserConfig().isPremium() ? R.drawable.permission_locked : 0);
+                    if (item.hideFolders) {
+                        cell.setTextAndCheck(item.text, MessagesController.getGlobalMainSettings().getBoolean("hideAllFolders", false), divider);
+                        cell.setCheckBoxIcon(0);
+                    } else {
+                        cell.setTextAndCheck(item.text, getMessagesController().folderTags, divider);
+                        cell.setCheckBoxIcon(!getUserConfig().isPremium() ? R.drawable.permission_locked : 0);
+                    }
                     break;
                 }
                 case VIEW_TYPE_FILTER_SUGGESTION: {
