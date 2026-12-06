@@ -250,6 +250,7 @@ public class QRLoginSheet extends BottomSheet {
                         byte[] token = Base64.decode(code, Base64.URL_SAFE);
                         TLRPC.TL_auth_importLoginToken req = new TLRPC.TL_auth_importLoginToken();
                         req.token = token;
+                        int flags = ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagEnableUnauthorized | ConnectionsManager.RequestFlagTryDifferentDc;
                         activity.getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                             scanning = false;
                             if (error != null) {
@@ -263,7 +264,7 @@ public class QRLoginSheet extends BottomSheet {
                                 showError(null);
                             }
                             onLoadEnd.run();
-                        }));
+                        }), flags);
                     } catch (Exception e) {
                         FileLog.e(e);
                         scanning = false;
