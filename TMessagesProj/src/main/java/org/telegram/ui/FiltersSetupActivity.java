@@ -801,8 +801,8 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
             }
             if (item.viewType == VIEW_TYPE_CHECK) {
                 if (item.hideFolders) {
-                    boolean value = !MessagesController.getGlobalMainSettings().getBoolean("hideAllFolders", false);
-                    MessagesController.getGlobalMainSettings().edit().putBoolean("hideAllFolders", value).apply();
+                    boolean value = !MessagesController.getGlobalMainSettings().getBoolean("hideAllChatsTab", false);
+                    MessagesController.getGlobalMainSettings().edit().putBoolean("hideAllChatsTab", value).apply();
                     ((TextCheckCell) view).setChecked(value);
                     getNotificationCenter().postNotificationName(NotificationCenter.dialogFiltersUpdated);
                     return;
@@ -1216,7 +1216,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
                 case VIEW_TYPE_CHECK: {
                     TextCheckCell cell = (TextCheckCell) holder.itemView;
                     if (item.hideFolders) {
-                        cell.setTextAndCheck(item.text, MessagesController.getGlobalMainSettings().getBoolean("hideAllFolders", false), divider);
+                        cell.setTextAndCheck(item.text, MessagesController.getGlobalMainSettings().getBoolean("hideAllChatsTab", false), divider);
                         cell.setCheckBoxIcon(0);
                     } else {
                         cell.setTextAndCheck(item.text, getMessagesController().folderTags, divider);

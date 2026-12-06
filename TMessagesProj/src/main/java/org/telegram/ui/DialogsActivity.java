@@ -3486,6 +3486,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             temporaryShowFolderTabs = true;
             updateFilterTabs(true, true);
+            if (viewPages[0].selectedType != 0) {
+                viewPages[0].selectedType = 0;
+                viewPages[0].dialogsType = initialDialogsType;
+                viewPages[0].dialogsAdapter.setDialogsType(initialDialogsType);
+            }
+            filterTabsView.selectTabWithId(0, 1f);
+            switchToCurrentSelectedMode(false);
         });
         actionBar.setTitleActionRunnable(() -> {
             if (initialDialogsType != DIALOGS_TYPE_WIDGET) {
@@ -6853,11 +6860,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             filterOptions.dismiss();
             filterOptions = null;
         }
-        if (!temporaryShowFolderTabs && MessagesController.getGlobalMainSettings().getBoolean("hideAllFolders", false)) {
-            canShowFilterTabsView = false;
-            updateFilterTabsVisibility(animated);
-            return;
-        }
+        final boolean hideAllChatsTab = !temporaryShowFolderTabs && MessagesController.getGlobalMainSettings().getBoolean("hideAllChatsTab", false);
         final ArrayList<MessagesController.DialogFilter> filters = getMessagesController().getDialogFilters();
         if (filters.size() > 1) {
             if (force || filterTabsView.getVisibility() != View.VISIBLE) {
@@ -6876,10 +6879,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     selectWithStableId = true;
                 }
                 filterTabsView.removeTabs();
+                int firstNonDefault = -1;
                 for (int a = 0, N = filters.size(); a < N; a++) {
                     if (filters.get(a).isDefault()) {
-                        filterTabsView.addTab(a, 0, LocaleController.getString(R.string.FilterAllChats), null, false, true, filters.get(a).locked);
+                        if (!hideAllChatsTab) {
+                            filterTabsView.addTab(a, 0, LocaleController.getString(R.string.FilterAllChats), null, false, true, filters.get(a).locked);
+                        }
                     } else {
+                        if (firstNonDefault < 0) {
+                            firstNonDefault = a;
+                        }
                         final MessagesController.DialogFilter filter = filters.get(a);
                         filterTabsView.addTab(a, filter.localId, filter.name, filter.entities, filter.title_noanimate, false, filters.get(a).locked);
                     }
@@ -6899,6 +6908,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         updateCurrentTab = true;
                         viewPages[0].selectedType = id;
                     }
+                }
+                if (hideAllChatsTab && firstNonDefault >= 0 && (viewPages[0].selectedType < 0 || viewPages[0].selectedType >= filters.size() || filters.get(viewPages[0].selectedType).isDefault())) {
+                    viewPages[0].selectedType = firstNonDefault;
+                    updateCurrentTab = true;
+                    filterTabsView.selectTabWithId(firstNonDefault, 1f);
                 }
                 for (int a = 0; a < viewPages.length; a++) {
                     if (viewPages[a].selectedType >= filters.size()) {
@@ -6925,8 +6939,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     viewPages[0].setTranslationX(0);
                     viewPages[1].setTranslationX(viewPages[0].getMeasuredWidth());
                 }
-                if (viewPages[0].selectedType != filterTabsView.getDefaultTabId()) {
-                    viewPages[0].selectedType = filterTabsView.getDefaultTabId();
+                int defaultTabId = filterTabsView.getDefaultTabId();
+                if (defaultTabId < 0) {
+                    defaultTabId = 0;
+                }
+                if (viewPages[0].selectedType != defaultTabId) {
+                    viewPages[0].selectedType = defaultTabId;
                     viewPages[0].dialogsAdapter.setDialogsType(0);
                     viewPages[0].dialogsType = initialDialogsType;
                     viewPages[0].dialogsAdapter.notifyDataSetChanged();

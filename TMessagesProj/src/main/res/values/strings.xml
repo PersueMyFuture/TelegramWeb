@@ -7861,8 +7861,8 @@
     <string name="PremiumBusinessIntro">Custom Intro</string>
     <string name="PremiumBusinessIntroDescription">Customize the message people see before they start a chat with you.</string>
     <string name="FolderShowTags">Show Folder Tags</string>
-    <string name="FilterHideAllFolders">Hide All Folders</string>
-    <string name="FilterHideAllFoldersInfo">Hides the folder tabs, including the All Chats tab, above the chat list.</string>
+    <string name="FilterHideAllFolders">Hide All Chats tab</string>
+    <string name="FilterHideAllFoldersInfo">Hides the All Chats tab and shows the next folder instead. Long-press the title bar to switch back temporarily.</string>
     <string name="FolderShowTagsInfo">Display folder names for each chat in the chat list.</string>
     <string name="FolderShowTagsInfoPremium">Subscribe to **Telegram Premium** to display folder names for each chat in the chat list.</string>
     <string name="FolderTagColor">Folder color in chat list</string>
