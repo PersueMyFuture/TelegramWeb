@@ -29,10 +29,14 @@ import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -115,7 +119,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
     private int importClipboardRow;
     private boolean preferIpV6;
 
-    private int groupMode; // 0 = last connected, 1 = availability, 2 = import time
+    private int groupMode = -1; // -1 = no grouping, 0 = last connected, 1 = availability, 2 = import time
     private final LinkedHashMap<String, ArrayList<SharedConfig.ProxyInfo>> proxyGroups = new LinkedHashMap<>();
     private final ArrayList<Object> proxyItems = new ArrayList<>();
     private final HashSet<String> collapsedGroups = new HashSet<>();
@@ -416,7 +420,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             }
         });
 
-        groupMode = MessagesController.getGlobalMainSettings().getInt("proxy_group_mode", 0);
+        groupMode = MessagesController.getGlobalMainSettings().getInt("proxy_group_mode", -1);
         listAdapter = new ListAdapter(context);
 
         fragmentView = new FrameLayout(context);
@@ -479,8 +483,6 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                         .edit().putBoolean("preferIpV6", preferIpV6)
                         .putBoolean("forceTryIpV6", preferIpV6).apply();
                 ConnectionsManager.getInstance(currentAccount).setForceTryIpV6(preferIpV6);
-            } else if (position == groupModeRow) {
-                showGroupModeDialog();
             } else if (position == importClipboardRow) {
                 importProxiesFromClipboard();
             } else if (position >= proxyStartRow && position < proxyEndRow) {
@@ -660,7 +662,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             useProxyShadowRow = -1;
         }
         connectionsHeaderRow = rowCount++;
-        groupModeRow = proxyList.isEmpty() ? -1 : rowCount++;
+        groupModeRow = rowCount++;
 
         if (notify) {
             proxyList.clear();
@@ -723,20 +725,17 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         if (proxyList.isEmpty()) {
             return;
         }
-        ArrayList<SharedConfig.ProxyInfo> sorted = new ArrayList<>(proxyList);
-        if (groupMode == 1) {
-            Collections.sort(sorted, (o1, o2) -> {
-                int r1 = pingRank(o1), r2 = pingRank(o2);
-                if (r1 != r2) return Integer.compare(r1, r2);
-                return Long.compare(o1.ping, o2.ping);
-            });
-        } else if (groupMode == 2) {
-            Collections.sort(sorted, (o1, o2) -> Long.compare(o2.importTime, o1.importTime));
-        } else {
-            Collections.sort(sorted, (o1, o2) -> Long.compare(o2.lastConnectedTime, o1.lastConnectedTime));
-        }
         long now = System.currentTimeMillis();
-        for (SharedConfig.ProxyInfo info : sorted) {
+        if (groupMode < 0) {
+            ArrayList<SharedConfig.ProxyInfo> sorted = new ArrayList<>(proxyList);
+            Collections.sort(sorted, (o1, o2) -> Long.compare(o2.lastConnectedTime, o1.lastConnectedTime));
+            proxyItems.addAll(sorted);
+            return;
+        }
+        for (String key : groupCategoryNames(groupMode)) {
+            proxyGroups.put(key, new ArrayList<>());
+        }
+        for (SharedConfig.ProxyInfo info : proxyList) {
             String key = groupKeyFor(info, now);
             ArrayList<SharedConfig.ProxyInfo> group = proxyGroups.get(key);
             if (group == null) {
@@ -746,11 +745,41 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             group.add(info);
         }
         for (Map.Entry<String, ArrayList<SharedConfig.ProxyInfo>> entry : proxyGroups.entrySet()) {
+            ArrayList<SharedConfig.ProxyInfo> group = entry.getValue();
+            if (groupMode == 1) {
+                Collections.sort(group, (o1, o2) -> {
+                    int r1 = pingRank(o1), r2 = pingRank(o2);
+                    if (r1 != r2) return Integer.compare(r1, r2);
+                    return Long.compare(o1.ping, o2.ping);
+                });
+            } else if (groupMode == 2) {
+                Collections.sort(group, (o1, o2) -> Long.compare(o2.importTime, o1.importTime));
+            } else {
+                Collections.sort(group, (o1, o2) -> Long.compare(o2.lastConnectedTime, o1.lastConnectedTime));
+            }
             proxyItems.add(entry.getKey());
             if (!collapsedGroups.contains(entry.getKey())) {
-                proxyItems.addAll(entry.getValue());
+                proxyItems.addAll(group);
             }
         }
+    }
+
+    private String[] groupCategoryNames(int mode) {
+        if (mode == 1) {
+            return new String[]{
+                    getString(R.string.ProxyGroupExcellent),
+                    getString(R.string.ProxyGroupGood),
+                    getString(R.string.ProxyGroupPoor),
+                    getString(R.string.ProxyGroupUnavailable)
+            };
+        }
+        return new String[]{
+                getString(R.string.ProxyGroupWithin3Days),
+                getString(R.string.ProxyGroupWithinWeek),
+                getString(R.string.ProxyGroupWithinMonth),
+                getString(R.string.ProxyGroupOverMonth),
+                getString(R.string.ProxyGroupNever)
+        };
     }
 
     private static int pingRank(SharedConfig.ProxyInfo info) {
@@ -832,23 +861,16 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         }
     }
 
-    private void showGroupModeDialog() {
-        if (getParentActivity() == null) {
-            return;
+    private int getAdapterPositionForProxy(SharedConfig.ProxyInfo proxyInfo) {
+        if (proxyStartRow < 0) {
+            return -1;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-        builder.setTitle(getString(R.string.ProxyGroupMode));
-        builder.setItems(new String[]{
-                getString(R.string.ProxyGroupByRecent),
-                getString(R.string.ProxyGroupByAvailability),
-                getString(R.string.ProxyGroupByImport)
-        }, (dialog, which) -> {
-            groupMode = which;
-            MessagesController.getGlobalMainSettings().edit().putInt("proxy_group_mode", which).apply();
-            updateRows(true);
-        });
-        builder.setNegativeButton(getString(R.string.Cancel), null);
-        showDialog(builder.create());
+        for (int a = 0, count = proxyItems.size(); a < count; a++) {
+            if (proxyItems.get(a) == proxyInfo) {
+                return proxyStartRow + a;
+            }
+        }
+        return -1;
     }
 
     private void importProxiesFromClipboard() {
@@ -948,10 +970,10 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             if (currentConnectionState != state) {
                 currentConnectionState = state;
                 if (listView != null && SharedConfig.currentProxy != null) {
-                    int idx = proxyList.indexOf(SharedConfig.currentProxy);
+                    int idx = getAdapterPositionForProxy(SharedConfig.currentProxy);
                     if (idx >= 0) {
-                        RecyclerListView.Holder holder = (RecyclerListView.Holder) listView.findViewHolderForAdapterPosition(idx + proxyStartRow);
-                        if (holder != null) {
+                        RecyclerListView.Holder holder = (RecyclerListView.Holder) listView.findViewHolderForAdapterPosition(idx);
+                        if (holder != null && holder.itemView instanceof TextDetailProxyCell) {
                             TextDetailProxyCell cell = (TextDetailProxyCell) holder.itemView;
                             cell.updateStatus();
                         }
@@ -965,10 +987,10 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         } else if (id == NotificationCenter.proxyCheckDone) {
             if (listView != null) {
                 SharedConfig.ProxyInfo proxyInfo = (SharedConfig.ProxyInfo) args[0];
-                int idx = proxyList.indexOf(proxyInfo);
+                int idx = getAdapterPositionForProxy(proxyInfo);
                 if (idx >= 0) {
-                    RecyclerListView.Holder holder = (RecyclerListView.Holder) listView.findViewHolderForAdapterPosition(idx + proxyStartRow);
-                    if (holder != null) {
+                    RecyclerListView.Holder holder = (RecyclerListView.Holder) listView.findViewHolderForAdapterPosition(idx);
+                    if (holder != null && holder.itemView instanceof TextDetailProxyCell) {
                         TextDetailProxyCell cell = (TextDetailProxyCell) holder.itemView;
                         cell.updateStatus();
                     }
@@ -1056,6 +1078,84 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         }
     }
 
+    private class ProxyGroupSpinnerCell extends FrameLayout {
+        private final Spinner spinner;
+        private boolean binding;
+
+        public ProxyGroupSpinnerCell(Context context) {
+            super(context);
+            setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+
+            TextView label = new TextView(context);
+            label.setTextSize(16);
+            label.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+            label.setText(getString(R.string.ProxyGroupMode));
+            label.setGravity(Gravity.CENTER_VERTICAL);
+            label.setSingleLine(true);
+            addView(label, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.LEFT | Gravity.CENTER_VERTICAL, 21, 0, 0, 0));
+
+            spinner = new Spinner(context);
+            spinner.setBackground(null);
+            final String[] options = new String[]{
+                    getString(R.string.ProxyGroupNone),
+                    getString(R.string.ProxyGroupByRecent),
+                    getString(R.string.ProxyGroupByAvailability),
+                    getString(R.string.ProxyGroupByImport)
+            };
+            ArrayAdapter<String> adapter = new ArrayAdapter<String>(context, 0, options) {
+                @Override
+                public View getView(int position, View convertView, ViewGroup parent) {
+                    TextView textView;
+                    if (convertView instanceof TextView) {
+                        textView = (TextView) convertView;
+                    } else {
+                        textView = (TextView) LayoutInflater.from(context).inflate(android.R.layout.simple_spinner_item, parent, false);
+                    }
+                    textView.setText(options[position]);
+                    textView.setTextSize(15);
+                    textView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+                    return textView;
+                }
+
+                @Override
+                public View getDropDownView(int position, View convertView, ViewGroup parent) {
+                    TextView textView = (TextView) LayoutInflater.from(context).inflate(android.R.layout.simple_spinner_dropdown_item, parent, false);
+                    textView.setText(options[position]);
+                    textView.setTextSize(16);
+                    textView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+                    return textView;
+                }
+            };
+            spinner.setAdapter(adapter);
+            spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    if (binding) {
+                        return;
+                    }
+                    int mode = position - 1;
+                    if (mode == groupMode) {
+                        return;
+                    }
+                    groupMode = mode;
+                    MessagesController.getGlobalMainSettings().edit().putInt("proxy_group_mode", mode).apply();
+                    updateRows(true);
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
+            addView(spinner, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 12, 0));
+        }
+
+        void setMode(int mode) {
+            binding = true;
+            spinner.setSelection(Math.max(0, mode + 1), false);
+            binding = false;
+        }
+    }
+
     private class ListAdapter extends RecyclerListView.SelectionAdapter {
         private final static int VIEW_TYPE_SHADOW = 0,
             VIEW_TYPE_TEXT_SETTING = 1,
@@ -1064,7 +1164,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             VIEW_TYPE_INFO = 4,
             VIEW_TYPE_PROXY_DETAIL = 5,
             VIEW_TYPE_SLIDE_CHOOSER = 6,
-            VIEW_TYPE_PROXY_GROUP = 7;
+            VIEW_TYPE_PROXY_GROUP = 7,
+            VIEW_TYPE_PROXY_GROUP_SPINNER = 8;
 
         public static final int PAYLOAD_CHECKED_CHANGED = 0;
         public static final int PAYLOAD_SELECTION_CHANGED = 1;
@@ -1134,16 +1235,6 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                     ThemeBind.textColor(textCell.getTextView(), Theme.key_windowBackgroundWhiteBlackText);
                     if (position == proxyAddRow) {
                         textCell.setText(getString(R.string.AddProxy), deleteAllRow != -1);
-                    } else if (position == groupModeRow) {
-                        String value;
-                        if (groupMode == 1) {
-                            value = getString(R.string.ProxyGroupByAvailability);
-                        } else if (groupMode == 2) {
-                            value = getString(R.string.ProxyGroupByImport);
-                        } else {
-                            value = getString(R.string.ProxyGroupByRecent);
-                        }
-                        textCell.setTextAndValue(getString(R.string.ProxyGroupMode), value, true);
                     } else if (position == importClipboardRow) {
                         textCell.setText(getString(R.string.ProxyImportFromClipboard), proxyShadowRow != -1);
                     } else if (position == deleteAllRow) {
@@ -1184,6 +1275,11 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                     cell.setChecked(SharedConfig.currentProxy == info);
                     cell.setItemSelected(selectedItems.contains(info), false);
                     cell.setSelectionEnabled(!selectedItems.isEmpty(), false);
+                    break;
+                }
+                case VIEW_TYPE_PROXY_GROUP_SPINNER: {
+                    ProxyGroupSpinnerCell cell = (ProxyGroupSpinnerCell) holder.itemView;
+                    cell.setMode(groupMode);
                     break;
                 }
                 case VIEW_TYPE_PROXY_GROUP: {
@@ -1296,6 +1392,9 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                 case VIEW_TYPE_PROXY_GROUP:
                     view = new ProxyGroupCell(mContext);
                     break;
+                case VIEW_TYPE_PROXY_GROUP_SPINNER:
+                    view = new ProxyGroupSpinnerCell(mContext);
+                    break;
                 case VIEW_TYPE_PROXY_DETAIL:
                 default:
                     view = new TextDetailProxyCell(mContext);
@@ -1342,8 +1441,10 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         public int getItemViewType(int position) {
             if (position == useProxyShadowRow || position == proxyShadowRow) {
                 return VIEW_TYPE_SHADOW;
-            } else if (position == proxyAddRow || position == deleteAllRow || position == groupModeRow || position == importClipboardRow) {
+            } else if (position == proxyAddRow || position == deleteAllRow || position == importClipboardRow) {
                 return VIEW_TYPE_TEXT_SETTING;
+            } else if (position == groupModeRow) {
+                return VIEW_TYPE_PROXY_GROUP_SPINNER;
             } else if (position >= proxyStartRow && position < proxyEndRow && proxyItems.get(position - proxyStartRow) instanceof String) {
                 return VIEW_TYPE_PROXY_GROUP;
             } else if (position == useProxyRow || position == rotationRow || position == ipv6Row) {
