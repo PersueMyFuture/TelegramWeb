@@ -1,6 +1,6 @@
 # Telegram Android 无混淆构建
 
-本仓库是 [Telegram Android 官方源码](https://github.com/DrKLO/Telegram) 的构建分支，目标只有一个：**产出无混淆（R8 全关）的 arm64-v8a APK**，方便调试、抓包、排查问题与二次研究。
+本仓库是 [Telegram Android 官方源码](https://github.com/DrKLO/Telegram) 的构建分支，目标只有一个：**产出无混淆的 arm64-v8a APK**，方便调试、抓包、排查问题与二次研究。
 
 - 所有产物使用仓库内的 `TMessagesProj/config/release.keystore` 签名
 - 构建在 GitHub Actions 中进行，每次 push 自动触发
