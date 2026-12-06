@@ -405,8 +405,6 @@ public class SharedConfig {
             } else {
                 ping = availableCheckTime = 0;
             }
-            infoImportTime = infoLastConnectedTime = 0;
-
             if (version >= PROXY_SCHEMA_V3) {
                 builder.setType(ProxySettings.intToType(data.readInt32(false)));
             } else {
