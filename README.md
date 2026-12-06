@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | `Telegram-{version}-arm64.apk` | `org.telegram.messenger` | 原版 release 包。无混淆，走官方 FCM 推送通道（`google-services.json` 已包含该包名），适合日常使用与对照测试 |
 | `Telegram-{version}-arm64-web.apk` | `org.telegram.messenger.web` | Telegram Web 的 standalone 构建，不依赖 GMS 也能独立运行，用于 Web 客户端相关测试 |
-| `Telegram-{version}-arm64-TgxLogin.apk` | `org.telegram.messenger.beta` | 与 `.web` 相同的 standalone 构建，但**临时注入**了登录用的 `APP_ID` / `APP_HASH`，仅用于 TgxLogin 场景 |
+| `Telegram-{version}-arm64-TgxLogin.apk` | `org.telegram.messenger.beta` | 与 `.web` 相同的 standalone 构建，但**临时注入**第三方 Telegram X 的登录 API：可绕过官方付费短信登录限制，把验证码发送到其他已登录的 app；其余功能与 web 包相同 |
 
 三者可以同时安装在同一台设备上，互不覆盖。
 
@@ -27,15 +27,16 @@
 
 ## .beta 包的临时改动
 
-`.beta`（即 `TgxLogin` 包）在 CI 工作区内临时改写 `BuildVars.java` 的 `APP_ID` / `APP_HASH`，**不会提交回仓库**：
+`.beta`（即 `TgxLogin` 包）在 CI 工作区内临时改写 `BuildVars.java` 的 `APP_ID` / `APP_HASH`，改用**第三方 Telegram X 的登录 API**，**不会提交回仓库**：
 
 ```java
 public static int APP_ID = 21724;
 public static String APP_HASH = "3e0cb5efcd52300aec5994fdfc5bdc16";
 ```
 
-- 只有 `.beta` 包注入这两个值
-- `.web` 包仅改变 `applicationIdSuffix`
+- 作用：绕过官方付费短信登录限制，验证码会发送到其他已登录的 app
+- 只有 `.beta` 包注入这两个值；登录之外的其余功能与 `.web` 包完全相同
+- `.web` 包仅改变 `applicationIdSuffix`，不碰 `BuildVars.java`
 - 原版 `org.telegram.messenger` 包完全不动 `BuildVars.java`，使用官方 API 与 FCM
 
 ## 构建与发布
