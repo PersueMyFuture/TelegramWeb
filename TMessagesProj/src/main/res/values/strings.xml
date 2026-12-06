@@ -2694,6 +2694,7 @@
     <string name="ProxySettings">Proxy Settings</string>
     <string name="ProxyGroupMode">Group By</string>
     <string name="ProxyGroupNone">No grouping</string>
+    <string name="LoginApiReference">参考 Api</string>
     <string name="ProxyGroupByRecent">Last Connected</string>
     <string name="ProxyGroupByAvailability">Availability</string>
     <string name="ProxyGroupByImport">Import Time</string>

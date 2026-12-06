@@ -890,12 +890,18 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                             if (TextUtils.isEmpty(part)) {
                                 continue;
                             }
-                            String link = part.trim();
-                            if (!link.startsWith("tg://") && !link.startsWith("tg:")) {
+                            ProxySettings settings = parseProxyFromText(part);
+                            if (settings == null || !settings.isValid()) {
                                 continue;
                             }
-                            ProxySettings settings = ProxySettings.fromUri(Uri.parse(link));
-                            if (settings == null || !settings.isValid()) {
+                            boolean exists = false;
+                            for (int a = 0, count = proxyList.size(); a < count; a++) {
+                                if (proxyList.get(a).settings.equals(settings)) {
+                                    exists = true;
+                                    break;
+                                }
+                            }
+                            if (exists) {
                                 continue;
                             }
                             SharedConfig.addProxy(new SharedConfig.ProxyInfo(settings));
@@ -913,6 +919,59 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         } else {
             Toast.makeText(getParentActivity(), getString(R.string.ProxyImportFromClipboardNoProxy), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private ProxySettings parseProxyFromText(String text) {
+        String link = text.trim();
+        while (!link.isEmpty() && "\"'<([{\u300c\u300e".indexOf(link.charAt(0)) >= 0) {
+            link = link.substring(1);
+        }
+        while (!link.isEmpty() && "\"'>.,])}\u300d\u300f".indexOf(link.charAt(link.length() - 1)) >= 0) {
+            link = link.substring(0, link.length() - 1);
+        }
+        if (link.length() < 3) {
+            return null;
+        }
+        boolean looksLikeLink = link.startsWith("tg:") || link.startsWith("http://") || link.startsWith("https://")
+                || link.contains("t.me/proxy") || link.contains("t.me/socks") || link.contains("t.me/webproxy")
+                || link.contains("telegram.me/proxy") || link.contains("telegram.me/socks")
+                || link.contains("telegram.dog/proxy") || link.contains("telegram.dog/socks");
+        if (looksLikeLink) {
+            String uriText = link;
+            if (!uriText.startsWith("tg:") && !uriText.startsWith("http://") && !uriText.startsWith("https://")) {
+                uriText = "https://" + uriText;
+            }
+            ProxySettings settings = ProxySettings.fromUri(Uri.parse(uriText));
+            if (settings != null && settings.isValid()) {
+                return settings;
+            }
+            return null;
+        }
+        String[] parts = link.split(":");
+        if (parts.length == 3) {
+            String address = parts[0].trim();
+            String secret = parts[2].trim();
+            if (TextUtils.isEmpty(address) || TextUtils.isEmpty(secret)) {
+                return null;
+            }
+            int port;
+            try {
+                port = Integer.parseInt(parts[1].trim());
+            } catch (Exception e) {
+                return null;
+            }
+            if (port <= 0 || port > 65535) {
+                return null;
+            }
+            ProxySettings settings = ProxySettings.builder()
+                    .setAddress(address)
+                    .setPort(port)
+                    .setSecret(secret)
+                    .setType(ProxySettings.Type.MTPROTO)
+                    .build();
+            return settings.isValid() ? settings : null;
+        }
+        return null;
     }
 
     private void checkProxyList() {

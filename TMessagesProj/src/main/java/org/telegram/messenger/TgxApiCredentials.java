@@ -7,13 +7,17 @@ import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.messenger.browser.Browser;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.LaunchActivity;
 
 /**
@@ -128,6 +132,15 @@ public class TgxApiCredentials {
         LinearLayout.LayoutParams hashParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hashParams.topMargin = AndroidUtilities.dp(8);
         container.addView(hashInput, hashParams);
+
+        final TextView referenceView = new TextView(activity);
+        referenceView.setText(LocaleController.getString(R.string.LoginApiReference));
+        referenceView.setTextSize(14);
+        referenceView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText));
+        referenceView.setGravity(Gravity.CENTER_HORIZONTAL);
+        referenceView.setPadding(0, AndroidUtilities.dp(14), 0, 0);
+        referenceView.setOnClickListener(v -> Browser.openUrl(activity, "https://deepwiki.com/thedemons/opentele/2.4-api-system#1"));
+        container.addView(referenceView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         AlertDialog.Builder builder = new AlertDialog.Builder(activity, fragment.getResourceProvider());
         builder.setTitle(LocaleController.getString(R.string.LoginApiCredentials));
