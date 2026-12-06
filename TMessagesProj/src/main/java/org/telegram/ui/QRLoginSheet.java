@@ -120,10 +120,11 @@ public class QRLoginSheet extends BottomSheet {
         req.api_id = BuildVars.APP_ID;
         req.api_hash = BuildVars.APP_HASH;
         ConnectionsManager connectionsManager = activity.getConnectionsManager();
+        int flags = ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagEnableUnauthorized | ConnectionsManager.RequestFlagTryDifferentDc;
         if (dcId != 0) {
-            connectionsManager.sendRequest(req, this::onTokenResponse, null, null, null, 0, dcId, ConnectionsManager.ConnectionTypeGeneric, true);
+            connectionsManager.sendRequest(req, this::onTokenResponse, null, null, null, flags, dcId, ConnectionsManager.ConnectionTypeGeneric, true);
         } else {
-            connectionsManager.sendRequest(req, this::onTokenResponse, 0);
+            connectionsManager.sendRequest(req, this::onTokenResponse, flags);
         }
     }
 
@@ -134,6 +135,10 @@ public class QRLoginSheet extends BottomSheet {
             }
             if (error != null) {
                 showError(error.text);
+                return;
+            }
+            if (response == null) {
+                showError(null);
                 return;
             }
             if (response instanceof TLRPC.TL_auth_loginToken) {
