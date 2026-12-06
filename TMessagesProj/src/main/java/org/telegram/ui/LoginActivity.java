@@ -1676,7 +1676,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         onAuthSuccess(res);
     }
 
-    private void onAuthSuccess(TLRPC.TL_auth_authorization res) {
+    void onAuthSuccess(TLRPC.TL_auth_authorization res) {
         onAuthSuccess(res, false);
     }
 
@@ -2094,6 +2094,18 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             subtitleView.setGravity(Gravity.CENTER);
             subtitleView.setLineSpacing(dp(2), 1.0f);
             addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 8, 32, 0));
+
+            if (activityMode == MODE_LOGIN) {
+                TextView qrLoginView = new TextView(context);
+                qrLoginView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+                qrLoginView.setTypeface(AndroidUtilities.bold());
+                qrLoginView.setGravity(Gravity.CENTER);
+                qrLoginView.setText(LocaleController.getString(R.string.LoginByQRCode));
+                ThemeBind.textColor(qrLoginView, Theme.key_windowBackgroundWhiteBlueText);
+                qrLoginView.setPadding(dp(12), dp(8), dp(12), dp(8));
+                qrLoginView.setOnClickListener(v -> QRLoginSheet.show(LoginActivity.this));
+                addView(qrLoginView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 12, 32, 0));
+            }
 
             countryButton = new TextViewSwitcher(context);
             countryButton.setFactory(() -> {
