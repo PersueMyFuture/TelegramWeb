@@ -48,6 +48,7 @@ public class QRLoginSheet extends BottomSheet {
     private boolean scanning;
     private boolean finished;
     private int loginDcId;
+    private long qrExpires;
     private static QRLoginSheet currentSheet;
 
     private final Runnable pollRunnable = new Runnable() {
@@ -176,17 +177,20 @@ public class QRLoginSheet extends BottomSheet {
             Log.d("QRLogin", "export response " + response.getClass().getSimpleName());
             if (response instanceof TLRPC.TL_auth_loginToken) {
                 TLRPC.TL_auth_loginToken token = (TLRPC.TL_auth_loginToken) response;
-                drawQrCode(token);
-                AndroidUtilities.cancelRunOnUIThread(pollRunnable);
                 long now = System.currentTimeMillis() / 1000;
-                long delay = token.expires - now;
-                if (delay < 5) {
-                    delay = 5;
+                boolean needRedraw = qrExpires == 0 || now >= qrExpires - 5;
+                if (needRedraw) {
+                    qrExpires = token.expires;
+                    drawQrCode(token);
                 }
-                if (delay > 60) {
-                    delay = 60;
+                AndroidUtilities.cancelRunOnUIThread(pollRunnable);
+                long delay;
+                if (needRedraw) {
+                    delay = Math.max(3, Math.min(60, token.expires - now - 5));
+                } else {
+                    delay = 4;
                 }
-                Log.d("QRLogin", "refresh in " + delay + "s expires=" + token.expires);
+                Log.d("QRLogin", "refresh in " + delay + "s redraw=" + needRedraw + " expires=" + token.expires);
                 AndroidUtilities.runOnUIThread(pollRunnable, delay * 1000);
             } else if (response instanceof TLRPC.TL_auth_loginTokenMigrateTo) {
                 int dcId = ((TLRPC.TL_auth_loginTokenMigrateTo) response).dc_id;
@@ -239,6 +243,9 @@ public class QRLoginSheet extends BottomSheet {
             progressBar.setVisibility(View.GONE);
             statusView.setText(LocaleController.getString(R.string.LoginByQRCodeWaiting));
             finished = false;
+            if (qrExpires == 0) {
+                qrExpires = System.currentTimeMillis() / 1000 + 30;
+            }
         } catch (Exception e) {
             FileLog.e(e);
             showError(null);
