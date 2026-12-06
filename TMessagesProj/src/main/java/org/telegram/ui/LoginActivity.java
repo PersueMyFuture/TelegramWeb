@@ -1682,6 +1682,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         onAuthSuccess(res, false);
     }
 
+    void openPasswordPage(Bundle bundle) {
+        setPage(VIEW_PASSWORD, true, bundle, false);
+    }
+
     private boolean pendingSwitchingAccount;
 
     private void onAuthSuccess(TLRPC.TL_auth_authorization res, boolean afterSignup) {
