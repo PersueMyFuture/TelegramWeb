@@ -1,4 +1,4 @@
-name: Build Telegram APK (web standalone, arm64)
+name: Build Telegram APK (web with TGX Login Api, arm64)
 
 on:
   workflow_dispatch:
