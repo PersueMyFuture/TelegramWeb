@@ -351,13 +351,33 @@ public class PinchToZoomHelper {
         invalidateViews();
     }
 
-    public void panZoom(float dx, float dy) {
+    boolean panClampedX;
+
+    public boolean panZoom(float dx, float dy) {
         if (!inOverlayMode) {
-            return;
+            return false;
         }
-        pinchTranslationX += dx / Math.max(0.01f, pinchScale);
-        pinchTranslationY += dy / Math.max(0.01f, pinchScale);
+        final float scale = Math.max(0.01f, pinchScale);
+        float newTx = pinchTranslationX + dx / scale;
+        float newTy = pinchTranslationY + dy / scale;
+        View container = parentView;
+        if (container == null && child != null && child.getParent() instanceof View) {
+            container = (View) child.getParent();
+        }
+        panClampedX = false;
+        if (child != null && container != null && container.getWidth() > 0 && container.getHeight() > 0) {
+            final float maxTx = Math.max(0f, (child.getWidth() * scale - container.getWidth()) / (2f * scale));
+            final float maxTy = Math.max(0f, (child.getHeight() * scale - container.getHeight()) / (2f * scale));
+            if (Math.abs(newTx) > maxTx + 0.5f) {
+                panClampedX = true;
+            }
+            newTx = Utilities.clamp(newTx, maxTx, -maxTx);
+            newTy = Utilities.clamp(newTy, maxTy, -maxTy);
+        }
+        pinchTranslationX = newTx;
+        pinchTranslationY = newTy;
         invalidateViews();
+        return panClampedX;
     }
 
     public void setZoom(View child, float scale, float centerX, float centerY) {

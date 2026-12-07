@@ -276,6 +276,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
     private boolean swipeNavigation;
     private float zoomPanLastX = -1;
     private float zoomPanLastY = -1;
+    private float zoomPanOverflow;
     private long playerSavedPosition;
     private StoriesIntro storiesIntro;
 
@@ -966,13 +967,26 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                             if (ev.getAction() == MotionEvent.ACTION_DOWN || ev.getPointerCount() > 1) {
                                 zoomPanLastX = ev.getX();
                                 zoomPanLastY = ev.getY();
+                                zoomPanOverflow = 0;
                             } else if (ev.getAction() == MotionEvent.ACTION_MOVE && zoomPanLastX >= 0) {
-                                panPeer.pinchToZoomHelper.panZoom(ev.getX() - zoomPanLastX, ev.getY() - zoomPanLastY);
+                                final float panDx = ev.getX() - zoomPanLastX;
+                                final float panDy = ev.getY() - zoomPanLastY;
+                                final boolean clamped = panPeer.pinchToZoomHelper.panZoom(panDx, panDy);
+                                if (clamped) {
+                                    zoomPanOverflow += panDx;
+                                }
                                 zoomPanLastX = ev.getX();
                                 zoomPanLastY = ev.getY();
+                            } else if (ev.getAction() == MotionEvent.ACTION_UP) {
+                                if (Math.abs(zoomPanOverflow) > dp(80)) {
+                                    panPeer.pinchToZoomHelper.resetZoom();
+                                    switchByTap(zoomPanOverflow < 0);
+                                }
+                                zoomPanOverflow = 0;
                             }
                         } else if (ev.getAction() == MotionEvent.ACTION_DOWN || ev.getAction() == MotionEvent.ACTION_UP || ev.getAction() == MotionEvent.ACTION_CANCEL) {
                             zoomPanLastX = zoomPanLastY = -1;
+                            zoomPanOverflow = 0;
                         }
                         AndroidUtilities.getViewPositionInParent(peerStoriesView.storyContainer, this, pointPosition);
                         ev.offsetLocation(-pointPosition[0], -pointPosition[1]);
@@ -2092,7 +2106,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         lastTapX = x;
         lastTapY = y;
         if (peerView.pinchToZoomHelper.isZoomed()) {
-            peerView.pinchToZoomHelper.resetZoom();
+            // 放大状态下单击不立即复位，双击（toggleDoubleTapZoom）才还原
             return;
         }
         final float width = containerView != null ? containerView.getMeasuredWidth() : AndroidUtilities.displaySize.x;
