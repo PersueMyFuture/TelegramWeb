@@ -28,8 +28,10 @@ import android.net.Uri;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.TypedValue;
+import android.view.GestureDetector;
 import android.view.Gravity;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -452,6 +454,20 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             }
         });
 
+        final GestureDetector backToTopGesture = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDoubleTap(MotionEvent e) {
+                if (listView != null) {
+                    listView.stopScroll();
+                    layoutManager.scrollToPositionWithOffset(0, 0);
+                }
+                return true;
+            }
+        });
+        final FrameLayout titlesContainer = simpleActionBar.getTitlesContainer();
+        if (titlesContainer != null) {
+            titlesContainer.setOnTouchListener((v, event) -> backToTopGesture.onTouchEvent(event));
+        }
         groupMode = MessagesController.getGlobalMainSettings().getInt("proxy_group_mode", -1);
         listAdapter = new ListAdapter(context);
 
@@ -671,6 +687,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
 
     private void updateRows(boolean notify) {
         rowCount = 0;
+        proxyAddRow = rowCount++;
+        importClipboardRow = rowCount++;
         useProxyRow = rowCount++;
         ipv6Row = rowCount++;
         if (useProxySettings && SharedConfig.currentProxy != null && SharedConfig.proxyList.size() > 1 && IS_PROXY_ROTATION_AVAILABLE) {
@@ -736,8 +754,6 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             proxyStartRow = -1;
             proxyEndRow = -1;
         }
-        proxyAddRow = rowCount++;
-        importClipboardRow = rowCount++;
         proxyShadowRow = rowCount++;
         if (proxyList.size() >= 10) {
             deleteAllRow = rowCount++;
@@ -846,6 +862,16 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             return getString(R.string.ProxyGroupWithinMonth);
         }
         return getString(R.string.ProxyGroupOverMonth);
+    }
+
+    private void refreshProxyChecks() {
+        for (SharedConfig.ProxyInfo info : SharedConfig.proxyList) {
+            info.checking = false;
+            info.availableCheckTime = 0;
+        }
+        wasCheckedAllList = false;
+        checkProxyList();
+        updateRows(true);
     }
 
     private void toggleGroup(String key) {
@@ -1261,7 +1287,15 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                 public void onNothingSelected(AdapterView<?> parent) {
                 }
             });
-            addView(spinner, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 12, 0));
+            addView(spinner, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 52, 0));
+
+            ImageView refreshView = new ImageView(context);
+            refreshView.setImageResource(R.drawable.msg_retry);
+            refreshView.setScaleType(ImageView.ScaleType.CENTER);
+            ThemeBind.colorFilter(refreshView, Theme.key_windowBackgroundWhiteGrayText2, PorterDuff.Mode.MULTIPLY);
+            refreshView.setContentDescription(getString(R.string.ProxyRefresh));
+            refreshView.setOnClickListener(v -> refreshProxyChecks());
+            addView(refreshView, LayoutHelper.createFrame(40, 48, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 6, 0));
         }
 
         void setMode(int mode) {
