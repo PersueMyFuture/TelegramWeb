@@ -898,6 +898,8 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                 SparseArray<Float> lastX = new SparseArray<>();
                 float storySwipeDownX, storySwipeDownY;
                 boolean storySwipeHorizontal;
+                long dispatchTapDownTime;
+                boolean dispatchTapMoved;
 
                 @Override
                 public boolean dispatchTouchEvent(MotionEvent ev) {
@@ -912,14 +914,21 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                             storySwipeDownX = ev.getX();
                             storySwipeDownY = ev.getY();
                             storySwipeHorizontal = false;
-                        } else if (swipeAction == MotionEvent.ACTION_MOVE && ev.getPointerCount() == 1 && !peerStoriesView.pinchToZoomHelper.isZoomed()) {
+                            dispatchTapDownTime = System.currentTimeMillis();
+                            dispatchTapMoved = false;
+                        } else if (swipeAction == MotionEvent.ACTION_MOVE && ev.getPointerCount() == 1) {
                             final float sdx = ev.getX() - storySwipeDownX;
                             final float sdy = ev.getY() - storySwipeDownY;
-                            if (!storySwipeHorizontal && Math.abs(sdx) > AndroidUtilities.touchSlop * 1.5f && Math.abs(sdx) > Math.abs(sdy) * 1.2f) {
-                                storySwipeHorizontal = true;
+                            if (Math.abs(sdx) > AndroidUtilities.touchSlop || Math.abs(sdy) > AndroidUtilities.touchSlop) {
+                                dispatchTapMoved = true;
                             }
-                            if (storySwipeHorizontal) {
-                                return true;
+                            if (!peerStoriesView.pinchToZoomHelper.isZoomed()) {
+                                if (!storySwipeHorizontal && Math.abs(sdx) > AndroidUtilities.touchSlop * 1.5f && Math.abs(sdx) > Math.abs(sdy) * 1.2f) {
+                                    storySwipeHorizontal = true;
+                                }
+                                if (storySwipeHorizontal) {
+                                    return true;
+                                }
                             }
                         } else if (swipeAction == MotionEvent.ACTION_UP || swipeAction == MotionEvent.ACTION_CANCEL) {
                             if (storySwipeHorizontal) {
@@ -933,6 +942,9 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                                     switchByTap(sdx < 0);
                                 }
                                 return true;
+                            }
+                            if (swipeAction == MotionEvent.ACTION_UP && !dispatchTapMoved && System.currentTimeMillis() - dispatchTapDownTime < 320 && !isClosed) {
+                                handleTap(ev.getX(), ev.getY());
                             }
                         }
                     }

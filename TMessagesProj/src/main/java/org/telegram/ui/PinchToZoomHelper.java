@@ -353,6 +353,16 @@ public class PinchToZoomHelper {
 
     boolean panClampedX;
     private float pinchBaseScale = 1f;
+    private float pinchAnchorContentX, pinchAnchorContentY;
+    private boolean pinchAnchorValid;
+
+    private float pinCenterX() {
+        return pinchStartCenterX;
+    }
+
+    private float pinCenterY() {
+        return pinchStartCenterY;
+    }
 
     public boolean panZoom(float dx, float dy) {
         if (!inOverlayMode) {
@@ -795,11 +805,17 @@ public class PinchToZoomHelper {
                 pinchStartCenterX = pinchCenterX = (ev.getX(0) + ev.getX(1)) / 2.0f;
                 pinchStartCenterY = pinchCenterY = (ev.getY(0) + ev.getY(1)) / 2.0f;
                 if (persistZoom && finishProgress > 0f && pinchScale > 0.01f) {
+                    final float q0x = (ev.getX(0) + ev.getX(1)) / 2.0f;
+                    final float q0y = (ev.getY(0) + ev.getY(1)) / 2.0f;
+                    pinchAnchorContentX = (q0x - pinCenterX() * (1f - pinchScale) - pinchScale * pinchTranslationX) / pinchScale;
+                    pinchAnchorContentY = (q0y - pinCenterY() * (1f - pinchScale) - pinchScale * pinchTranslationY) / pinchScale;
+                    pinchAnchorValid = !Float.isNaN(pinchAnchorContentX) && !Float.isNaN(pinchAnchorContentY);
                     pinchBaseScale = pinchScale;
                 } else {
                     pinchBaseScale = 1f;
                     pinchTranslationX = 0f;
                     pinchTranslationY = 0f;
+                    pinchAnchorValid = false;
                 }
 
                 pointerId1 = ev.getPointerId(0);
@@ -841,10 +857,15 @@ public class PinchToZoomHelper {
             float newPinchCenterX = (ev.getX(index1) + ev.getX(index2)) / 2.0f;
             float newPinchCenterY = (ev.getY(index1) + ev.getY(index2)) / 2.0f;
 
-            float moveDx = pinchStartCenterX - newPinchCenterX;
-            float moveDy = pinchStartCenterY - newPinchCenterY;
-            pinchTranslationX = -moveDx / pinchScale;
-            pinchTranslationY = -moveDy / pinchScale;
+            if (pinchAnchorValid && inOverlayMode) {
+                pinchTranslationX = (newPinchCenterX - pinCenterX() * (1f - pinchScale)) / pinchScale - pinchAnchorContentX;
+                pinchTranslationY = (newPinchCenterY - pinCenterY() * (1f - pinchScale)) / pinchScale - pinchAnchorContentY;
+            } else {
+                float moveDx = pinchStartCenterX - newPinchCenterX;
+                float moveDy = pinchStartCenterY - newPinchCenterY;
+                pinchTranslationX = -moveDx / pinchScale;
+                pinchTranslationY = -moveDy / pinchScale;
+            }
             invalidateViews();
         } else if ((ev.getActionMasked() == MotionEvent.ACTION_UP || (ev.getActionMasked() == MotionEvent.ACTION_POINTER_UP && checkPointerIds(ev)) || ev.getActionMasked() == MotionEvent.ACTION_CANCEL) && isInPinchToZoomTouchMode) {
             isInPinchToZoomTouchMode = false;
