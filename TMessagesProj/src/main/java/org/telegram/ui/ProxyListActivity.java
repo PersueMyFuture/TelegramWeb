@@ -63,6 +63,7 @@ import org.telegram.utils.proxy.ProxySettings;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
+import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BackDrawable;
@@ -464,9 +465,9 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                 return true;
             }
         });
-        final FrameLayout titlesContainer = simpleActionBar.getTitlesContainer();
-        if (titlesContainer != null) {
-            titlesContainer.setOnTouchListener((v, event) -> backToTopGesture.onTouchEvent(event));
+        final SimpleTextView titleTextView = simpleActionBar.getTitleTextView();
+        if (titleTextView != null) {
+            titleTextView.setOnTouchListener((v, event) -> backToTopGesture.onTouchEvent(event));
         }
         groupMode = MessagesController.getGlobalMainSettings().getInt("proxy_group_mode", -1);
         listAdapter = new ListAdapter(context);
