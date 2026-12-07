@@ -36,6 +36,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -44666,8 +44667,24 @@ public class ChatActivity extends BaseFragment implements
             return;
         }
         try {
-            Drawable drawable = themeDelegate.getWallpaperDrawable();
-            if (drawable == null && contentView != null) {
+            final TLRPC.WallPaper currentWallpaper = themeDelegate.wallpaper;
+            Bitmap originalBitmap = null;
+            if (currentWallpaper != null) {
+                String path = null;
+                if (currentWallpaper.uploadingImage != null) {
+                    path = currentWallpaper.uploadingImage;
+                } else if (currentWallpaper.document != null) {
+                    File attached = FileLoader.getInstance(currentAccount).getPathToAttach(currentWallpaper.document, true);
+                    if (attached != null && attached.exists()) {
+                        path = attached.getAbsolutePath();
+                    }
+                }
+                if (path != null) {
+                    originalBitmap = BitmapFactory.decodeFile(path);
+                }
+            }
+            Drawable drawable = originalBitmap == null ? themeDelegate.getWallpaperDrawable() : null;
+            if (originalBitmap == null && drawable == null && contentView != null) {
                 drawable = contentView.getBackgroundImage();
             }
             final int width = AndroidUtilities.displaySize.x;
@@ -44675,7 +44692,15 @@ public class ChatActivity extends BaseFragment implements
             final Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
             final Canvas canvas = new Canvas(bitmap);
             canvas.drawColor(Theme.getColor(Theme.key_chat_wallpaper, themeDelegate));
-            if (drawable != null) {
+            if (originalBitmap != null) {
+                final float scale = Math.max(width / (float) originalBitmap.getWidth(), height / (float) originalBitmap.getHeight());
+                final float dw = originalBitmap.getWidth() * scale;
+                final float dh = originalBitmap.getHeight() * scale;
+                final float left = (width - dw) / 2f;
+                final float top = (height - dh) / 2f;
+                canvas.drawBitmap(originalBitmap, null, new RectF(left, top, left + dw, top + dh), new Paint(Paint.FILTER_BITMAP_FLAG));
+                originalBitmap.recycle();
+            } else if (drawable != null) {
                 drawable.setBounds(0, 0, width, height);
                 drawable.draw(canvas);
             } else {

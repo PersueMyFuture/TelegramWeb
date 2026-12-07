@@ -274,6 +274,8 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
     private long tapDownTime;
     private boolean tapMoved;
     private boolean swipeNavigation;
+    private float zoomPanLastX = -1;
+    private float zoomPanLastY = -1;
     private long playerSavedPosition;
     private StoriesIntro storiesIntro;
 
@@ -959,6 +961,19 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                         }
                     }
                     if (peerStoriesView != null && selfStoriesViewsOffset == 0 && !inSwipeToDissmissMode && !isCaption && !isRecording && storiesViewPager.currentState != ViewPager.SCROLL_STATE_DRAGGING) {
+                        final PeerStoriesView panPeer = storiesViewPager.getCurrentPeerView();
+                        if (panPeer != null && panPeer.pinchToZoomHelper.isZoomed()) {
+                            if (ev.getAction() == MotionEvent.ACTION_DOWN || ev.getPointerCount() > 1) {
+                                zoomPanLastX = ev.getX();
+                                zoomPanLastY = ev.getY();
+                            } else if (ev.getAction() == MotionEvent.ACTION_MOVE && zoomPanLastX >= 0) {
+                                panPeer.pinchToZoomHelper.panZoom(ev.getX() - zoomPanLastX, ev.getY() - zoomPanLastY);
+                                zoomPanLastX = ev.getX();
+                                zoomPanLastY = ev.getY();
+                            }
+                        } else if (ev.getAction() == MotionEvent.ACTION_DOWN || ev.getAction() == MotionEvent.ACTION_UP || ev.getAction() == MotionEvent.ACTION_CANCEL) {
+                            zoomPanLastX = zoomPanLastY = -1;
+                        }
                         AndroidUtilities.getViewPositionInParent(peerStoriesView.storyContainer, this, pointPosition);
                         ev.offsetLocation(-pointPosition[0], -pointPosition[1]);
                         storiesViewPager.getCurrentPeerView().checkPinchToZoom(ev);
@@ -1023,13 +1038,11 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                         if (Math.abs(tapDx) > dp(8) || Math.abs(tapDy) > dp(8)) {
                             tapMoved = true;
                         }
-                        final PeerStoriesView zoomedPeer = storiesViewPager.getCurrentPeerView();
-                        if (zoomedPeer != null && zoomedPeer.pinchToZoomHelper.isZoomed() && !isLongpressed) {
-                            zoomedPeer.pinchToZoomHelper.panZoom(ev.getX() - tapLastX, ev.getY() - tapLastY);
-                        }
                         tapLastX = ev.getX();
                         tapLastY = ev.getY();
-                        if (Math.abs(tapDx) > Math.abs(tapDy) && Math.abs(tapDx) > dp(24) && !inSwipeToDissmissMode && !isLongpressed && progressToOpen == 1f) {
+                        PeerStoriesView zoomCheck = storiesViewPager.getCurrentPeerView();
+                        if (Math.abs(tapDx) > Math.abs(tapDy) && Math.abs(tapDx) > dp(24) && !inSwipeToDissmissMode && !isLongpressed && progressToOpen == 1f
+                                && (zoomCheck == null || !zoomCheck.pinchToZoomHelper.isZoomed())) {
                             swipeNavigation = true;
                         }
                         if (isLongpressed && inSeekingMode && !isInPinchToZoom && !inSwipeToDissmissMode && currentPlayerScope != null && currentPlayerScope.player != null) {
