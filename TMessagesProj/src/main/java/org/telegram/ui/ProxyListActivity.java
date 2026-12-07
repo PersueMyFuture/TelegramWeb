@@ -21,9 +21,11 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -1255,7 +1257,13 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             addView(label, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.LEFT | Gravity.CENTER_VERTICAL, 21, 0, 0, 0));
 
             spinner = new Spinner(context);
-            spinner.setBackground(null);
+            GradientDrawable spinnerBackground = new GradientDrawable();
+            spinnerBackground.setShape(GradientDrawable.RECTANGLE);
+            spinnerBackground.setCornerRadius(AndroidUtilities.dp(4));
+            spinnerBackground.setColor(Color.TRANSPARENT);
+            spinnerBackground.setStroke(AndroidUtilities.dp(1), Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+            spinner.setBackground(spinnerBackground);
+            spinner.setPadding(AndroidUtilities.dp(10), 0, AndroidUtilities.dp(10), 0);
             final String[] options = new String[]{
                     getString(R.string.ProxyGroupNone),
                     getString(R.string.ProxyGroupByRecent),
