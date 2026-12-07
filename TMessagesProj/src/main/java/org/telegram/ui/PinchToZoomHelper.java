@@ -45,6 +45,7 @@ public class PinchToZoomHelper {
     private final ViewGroup parentView;
     private final ViewGroup fragmentView;
     private final boolean isSimple;
+    public boolean persistZoom;
 
     private ZoomOverlayView overlayView;
     private View child;
@@ -301,6 +302,12 @@ public class PinchToZoomHelper {
         if (finishTransition != null || !inOverlayMode) {
             return;
         }
+        if (persistZoom) {
+            isInPinchToZoomTouchMode = false;
+            finishProgress = 1f;
+            invalidateViews();
+            return;
+        }
         if (!isSimple) {
             if (!updateViewsLocation()) {
                 clear();
@@ -324,6 +331,24 @@ public class PinchToZoomHelper {
         finishTransition.setDuration(220);
         finishTransition.setInterpolator(CubicBezierInterpolator.DEFAULT);
         finishTransition.start();
+    }
+
+    public boolean isZoomed() {
+        return inOverlayMode && finishProgress > 0.5f;
+    }
+
+    public void resetZoom() {
+        if (!inOverlayMode) {
+            return;
+        }
+        if (finishTransition != null) {
+            finishTransition.cancel();
+            finishTransition = null;
+        }
+        isInPinchToZoomTouchMode = false;
+        finishProgress = 1f;
+        clear();
+        invalidateViews();
     }
 
     public void clear() {

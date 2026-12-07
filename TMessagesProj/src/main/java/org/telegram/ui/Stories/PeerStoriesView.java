@@ -426,6 +426,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
 
     public PeerStoriesView(@NonNull Context context, StoryViewer storyViewer, SharedResources sharedResources, Theme.ResourcesProvider resourcesProvider) {
         super(context);
+        pinchToZoomHelper.persistZoom = true;
         pinchToZoomHelper.setCallback(new PinchToZoomHelper.Callback() {
             @Override
             public void onZoomStarted(MessageObject messageObject) {

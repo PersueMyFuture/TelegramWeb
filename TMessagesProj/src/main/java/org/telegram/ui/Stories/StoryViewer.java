@@ -459,6 +459,10 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                             if (peerView != null && peerView.currentStory.isLive()) {
                                 return false;
                             }
+                            if (peerView != null && peerView.pinchToZoomHelper.isZoomed()) {
+                                peerView.pinchToZoomHelper.resetZoom();
+                                return true;
+                            }
                             final float tapX = e.getX();
                             final float width = containerView.getMeasuredWidth();
                             if (tapX > width * 0.33f && tapX < width * 0.67f) {
