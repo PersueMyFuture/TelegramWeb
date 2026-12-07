@@ -813,7 +813,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                             if (currentImageTime <= 0 && currentTime - lastDrawTime > 0 && storyAreasView != null) {
                                 storyAreasView.shine();
                             }
-                            currentImageTime += currentTime - lastDrawTime;
+                            // 图片故事不自动翻页，改为手动左右滑动切换
                         }
                     }
                     lastDrawTime = currentTime;

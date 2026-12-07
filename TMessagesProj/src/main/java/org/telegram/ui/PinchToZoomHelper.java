@@ -351,6 +351,15 @@ public class PinchToZoomHelper {
         invalidateViews();
     }
 
+    public void panZoom(float dx, float dy) {
+        if (!inOverlayMode) {
+            return;
+        }
+        pinchTranslationX += dx / Math.max(0.01f, pinchScale);
+        pinchTranslationY += dy / Math.max(0.01f, pinchScale);
+        invalidateViews();
+    }
+
     public void setZoom(View child, float scale, float centerX, float centerY) {
         if (!inOverlayMode) {
             startZoom(child, null, null, null, null, 0);

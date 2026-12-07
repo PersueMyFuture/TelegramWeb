@@ -4502,9 +4502,9 @@ public class ChatActivity extends BaseFragment implements
             if (currentChat != null && !isTopic) {
                 viewAsTopics = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.TopicViewAsTopics));
             }
+            headerItem.lazilyAddSubItem(save_chat_wallpaper, R.drawable.msg_gallery, LocaleController.getString(R.string.SaveWallpaperToGallery));
             if (themeDelegate.isThemeChangeAvailable(true)) {
                 headerItem.lazilyAddSubItem(change_colors, R.drawable.msg_background, LocaleController.getString(R.string.SetWallpapers));
-                headerItem.lazilyAddSubItem(save_chat_wallpaper, R.drawable.msg_gallery, LocaleController.getString(R.string.SaveWallpaperToGallery));
             }
             if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
                 headerItem.lazilyAddSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
@@ -44678,6 +44678,12 @@ public class ChatActivity extends BaseFragment implements
             if (drawable != null) {
                 drawable.setBounds(0, 0, width, height);
                 drawable.draw(canvas);
+            } else {
+                Paint gradientPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                gradientPaint.setShader(new LinearGradient(0, 0, width, height,
+                        Theme.getColor(Theme.key_chat_wallpaper_gradient_to1, themeDelegate),
+                        Theme.getColor(Theme.key_chat_wallpaper_gradient_to3, themeDelegate), Shader.TileMode.CLAMP));
+                canvas.drawRect(0, 0, width, height, gradientPaint);
             }
             final File file = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), "chat_wallpaper_" + System.currentTimeMillis() + ".jpg");
             final FileOutputStream outputStream = new FileOutputStream(file);

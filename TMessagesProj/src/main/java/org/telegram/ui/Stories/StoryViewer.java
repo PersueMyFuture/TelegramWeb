@@ -255,10 +255,11 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             }
             final PeerStoriesView peerView = getCurrentPeerView();
             if (peerView != null) {
-                if (!seekBarDragging) {
+                final boolean video = peerView.currentStory.isVideo();
+                if (video && !seekBarDragging) {
                     seekBar.setProgress(peerView.getCurrentStoryProgress());
                 }
-                seekBar.setVisibility(peerView.currentStory.isLive() ? View.GONE : View.VISIBLE);
+                seekBar.setVisibility(video && !peerView.currentStory.isLive() ? View.VISIBLE : View.GONE);
             } else {
                 seekBar.setVisibility(View.GONE);
             }
@@ -266,6 +267,13 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         }
     };
     private boolean manuallyPaused;
+    private float tapDownX;
+    private float tapDownY;
+    private float tapLastX;
+    private float tapLastY;
+    private long tapDownTime;
+    private boolean tapMoved;
+    private boolean swipeNavigation;
     private long playerSavedPosition;
     private StoriesIntro storiesIntro;
 
@@ -472,47 +480,6 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
 
                 @Override
                 public boolean onSingleTapUp(@NonNull MotionEvent e) {
-                    if (selfStoriesViewsOffset != 0) {
-                        return false;
-                    }
-                    if (allowIntercept) {
-                        if (keyboardVisible || isCaption || isCaptionPartVisible || isHintVisible || isInTextSelectionMode) {
-                            closeKeyboardOrEmoji();
-                        } else {
-                            final PeerStoriesView peerView = getCurrentPeerView();
-                            if (peerView != null && peerView.currentStory.isLive()) {
-                                return false;
-                            }
-                            final long now = System.currentTimeMillis();
-                            if (peerView != null && now - lastTapTime < 300 && Math.abs(e.getX() - lastTapX) < AndroidUtilities.dp(90) && Math.abs(e.getY() - lastTapY) < AndroidUtilities.dp(90)) {
-                                lastTapTime = 0;
-                                peerView.toggleDoubleTapZoom(e.getX(), e.getY());
-                                return true;
-                            }
-                            lastTapTime = now;
-                            lastTapX = e.getX();
-                            lastTapY = e.getY();
-                            if (peerView != null && peerView.pinchToZoomHelper.isZoomed()) {
-                                peerView.pinchToZoomHelper.resetZoom();
-                                return true;
-                            }
-                            final float tapX = e.getX();
-                            final float width = containerView.getMeasuredWidth();
-                            if (tapX > width * 0.33f && tapX < width * 0.67f) {
-                                manuallyPaused = !manuallyPaused;
-                                updatePlayingMode();
-                                return true;
-                            }
-                            if (peerView != null && peerView.isUiHidden()) {
-                                peerView.setUiHidden(false);
-                                return true;
-                            }
-                            if (peerView != null) {
-                                peerView.setUiHidden(true);
-                            }
-                            return true;
-                        }
-                    }
                     return false;
                 }
 
@@ -1028,6 +995,11 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                     if (ev.getAction() == MotionEvent.ACTION_DOWN && progressToOpen == 1f) {
                         startX = lastTouchX = ev.getX();
                         startY = ev.getY();
+                        tapDownX = tapLastX = ev.getX();
+                        tapDownY = tapLastY = ev.getY();
+                        tapDownTime = System.currentTimeMillis();
+                        tapMoved = false;
+                        swipeNavigation = false;
                         verticalScrollDetected = false;
                         allowIntercept = !isRecording && !findClickableView(windowView, ev.getX(), ev.getY(), false);
                         allowSwipeToDissmiss = !isRecording && !findClickableView(windowView, ev.getX(), ev.getY(), true);
@@ -1046,6 +1018,20 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                     } else if (ev.getAction() == MotionEvent.ACTION_MOVE) {
                         float dy = Math.abs(startY - ev.getY());
                         float dx = Math.abs(startX - ev.getX());
+                        final float tapDx = ev.getX() - tapDownX;
+                        final float tapDy = ev.getY() - tapDownY;
+                        if (Math.abs(tapDx) > dp(8) || Math.abs(tapDy) > dp(8)) {
+                            tapMoved = true;
+                        }
+                        final PeerStoriesView zoomedPeer = storiesViewPager.getCurrentPeerView();
+                        if (zoomedPeer != null && zoomedPeer.pinchToZoomHelper.isZoomed() && !isLongpressed) {
+                            zoomedPeer.pinchToZoomHelper.panZoom(ev.getX() - tapLastX, ev.getY() - tapLastY);
+                        }
+                        tapLastX = ev.getX();
+                        tapLastY = ev.getY();
+                        if (Math.abs(tapDx) > Math.abs(tapDy) && Math.abs(tapDx) > dp(24) && !inSwipeToDissmissMode && !isLongpressed && progressToOpen == 1f) {
+                            swipeNavigation = true;
+                        }
                         if (isLongpressed && inSeekingMode && !isInPinchToZoom && !inSwipeToDissmissMode && currentPlayerScope != null && currentPlayerScope.player != null) {
                             PeerStoriesView peerView = storiesViewPager.getCurrentPeerView();
                             if (peerView != null && peerView.currentStory != null && peerView.currentStory.uploadingStory == null && peerView.currentStory.isVideo()) {
@@ -1111,6 +1097,13 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                         final PeerStoriesView peerView = getCurrentPeerView();
                         if (peerView != null && peerView.liveCommentsView != null) {
                             peerView.liveCommentsView.setAllowTouches(true);
+                        }
+                    }
+                    if (ev.getAction() == MotionEvent.ACTION_UP && !isClosed) {
+                        if (!tapMoved && System.currentTimeMillis() - tapDownTime < 320) {
+                            handleTap(ev.getX(), ev.getY());
+                        } else if (swipeNavigation && !inSwipeToDissmissMode && !isLongpressed && progressToOpen == 1f) {
+                            handleSwipe(ev.getX() - tapDownX);
                         }
                     }
                     boolean selfViewsViewVisible = selfStoryViewsView != null && selfStoryViewsView.progressToOpen == 1f;
@@ -2071,6 +2064,37 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         return true;
     }
 
+    private void handleTap(float x, float y) {
+        final PeerStoriesView peerView = getCurrentPeerView();
+        if (peerView == null || peerView.currentStory == null || peerView.currentStory.isLive()) {
+            return;
+        }
+        final long now = System.currentTimeMillis();
+        if (now - lastTapTime < 300 && Math.abs(x - lastTapX) < dp(90) && Math.abs(y - lastTapY) < dp(90)) {
+            lastTapTime = 0;
+            peerView.toggleDoubleTapZoom(x, y);
+            return;
+        }
+        lastTapTime = now;
+        lastTapX = x;
+        lastTapY = y;
+        if (peerView.pinchToZoomHelper.isZoomed()) {
+            peerView.pinchToZoomHelper.resetZoom();
+            return;
+        }
+        final float width = containerView != null ? containerView.getMeasuredWidth() : AndroidUtilities.displaySize.x;
+        if (x > width * 0.33f && x < width * 0.67f && peerView.currentStory.isVideo()) {
+            manuallyPaused = !manuallyPaused;
+            updatePlayingMode();
+            return;
+        }
+        peerView.setUiHidden(!peerView.isUiHidden());
+    }
+
+    private void handleSwipe(float dx) {
+        switchByTap(dx < 0);
+    }
+
     public void switchByTap(boolean forward) {
         PeerStoriesView peerView = storiesViewPager.getCurrentPeerView();
         if (peerView == null) {
@@ -2359,7 +2383,8 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         }
 
         if (centerPlayButton != null) {
-            centerPlayButton.setVisibility(manuallyPaused && getCurrentPeerView() != null ? View.VISIBLE : View.GONE);
+            final PeerStoriesView currentPeerView = getCurrentPeerView();
+            centerPlayButton.setVisibility(manuallyPaused && currentPeerView != null && currentPeerView.currentStory.isVideo() ? View.VISIBLE : View.GONE);
             centerPlayButton.setImageResource(manuallyPaused ? R.drawable.ic_play : R.drawable.ic_pause);
         }
         storiesViewPager.setPaused(pause);
