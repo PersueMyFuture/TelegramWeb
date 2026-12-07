@@ -21053,7 +21053,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 }
             }
             if (videoPlayer != null && isCurrentVideo && aspectRatioFrameLayout != null && aspectRatioFrameLayout.getVisibility() == View.VISIBLE
-                    && currentMessageObject != null && (currentMessageObject.isGif() || currentMessageObject.isRoundVideo())) {
+                    && !videoPlayer.isStreaming()
+                    && currentMessageObject != null && (currentMessageObject.isGif() || currentMessageObject.isRoundVideo() || currentMessageObject.isVideo())) {
                 manuallyPaused = true;
                 toggleVideoPlayer();
                 return true;
