@@ -5771,9 +5771,13 @@ public class MessagesController extends BaseController implements NotificationCe
                             sortDialogs(null);
                             getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
                         }
-                        if ((userFull.flags & 16384) != 0 && dialog.ttl_period != userFull.ttl_period) {
-                            dialog.ttl_period = userFull.ttl_period;
-                            getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+                        if ((userFull.flags & 16384) != 0) {
+                            userFull.ttl_period = 0;
+                            userFull.flags &= ~16384;
+                            if (dialog.ttl_period != 0) {
+                                dialog.ttl_period = 0;
+                                getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
+                            }
                         }
                     }
                 });
@@ -8061,6 +8065,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void setDialogHistoryTTL(long did, int ttl) {
+        if (did > 0) {
+            ttl = 0;
+        }
         TLRPC.TL_messages_setHistoryTTL req = new TLRPC.TL_messages_setHistoryTTL();
         req.peer = getInputPeer(did);
         req.period = ttl;
@@ -18860,12 +18867,8 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (peerId > 0) {
                             userFull = getUserFull(peerId);
                             if (userFull != null) {
-                                userFull.ttl_period = updatePeerHistoryTTL.ttl_period;
-                                if (userFull.ttl_period == 0) {
-                                    userFull.flags &= ~16384;
-                                } else {
-                                    userFull.flags |= 16384;
-                                }
+                                userFull.ttl_period = 0;
+                                userFull.flags &= ~16384;
                             }
                         } else {
                             chatFull = getChatFull(-peerId);
@@ -18893,10 +18896,11 @@ public class MessagesController extends BaseController implements NotificationCe
                             getNotificationCenter().postNotificationName(NotificationCenter.userInfoDidLoad, peerId, userFull);
                             getMessagesStorage().updateUserInfo(userFull, false);
                         }
-                        getMessagesStorage().setDialogTtl(peerId, updatePeerHistoryTTL.ttl_period);
+                        final int finalTtl = peerId > 0 ? 0 : updatePeerHistoryTTL.ttl_period;
+                        getMessagesStorage().setDialogTtl(peerId, finalTtl);
                         TLRPC.Dialog dialog = dialogs_dict.get(peerId);
                         if (dialog != null) {
-                            dialog.ttl_period = updatePeerHistoryTTL.ttl_period;
+                            dialog.ttl_period = finalTtl;
                             getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, 0);
                         }
                     } else if (baseUpdate instanceof TL_update.TL_updatePendingJoinRequests) {
