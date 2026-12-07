@@ -1732,6 +1732,7 @@ public class ChatActivity extends BaseFragment implements
 
     private final static int chat_menu_topic_create = 73;
     private final static int chat_menu_topics_panel = 75;
+    private final static int save_chat_wallpaper = 76;
 
     private final static int id_chat_compose_panel = 1000;
 
@@ -4084,6 +4085,8 @@ public class ChatActivity extends BaseFragment implements
                     }
                 } else if (id == change_colors) {
                     showChatThemeBottomSheet();
+                } else if (id == save_chat_wallpaper) {
+                    saveChatWallpaperToGallery();
                 } else if (id == topic_close) {
                     if (forumTopic == null)
                         return;
@@ -4501,6 +4504,7 @@ public class ChatActivity extends BaseFragment implements
             }
             if (themeDelegate.isThemeChangeAvailable(true)) {
                 headerItem.lazilyAddSubItem(change_colors, R.drawable.msg_background, LocaleController.getString(R.string.SetWallpapers));
+                headerItem.lazilyAddSubItem(save_chat_wallpaper, R.drawable.msg_gallery, LocaleController.getString(R.string.SaveWallpaperToGallery));
             }
             if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
                 headerItem.lazilyAddSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
@@ -44654,6 +44658,37 @@ public class ChatActivity extends BaseFragment implements
         pullingDownAnimateProgress = p;
         fragmentView.invalidate();
         chatListView.invalidate();
+    }
+
+    private void saveChatWallpaperToGallery() {
+        final Context context = getParentActivity();
+        if (context == null) {
+            return;
+        }
+        try {
+            Drawable drawable = themeDelegate.getWallpaperDrawable();
+            if (drawable == null && contentView != null) {
+                drawable = contentView.getBackgroundImage();
+            }
+            final int width = AndroidUtilities.displaySize.x;
+            final int height = AndroidUtilities.displaySize.y;
+            final Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            final Canvas canvas = new Canvas(bitmap);
+            canvas.drawColor(Theme.getColor(Theme.key_chat_wallpaper, themeDelegate));
+            if (drawable != null) {
+                drawable.setBounds(0, 0, width, height);
+                drawable.draw(canvas);
+            }
+            final File file = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), "chat_wallpaper_" + System.currentTimeMillis() + ".jpg");
+            final FileOutputStream outputStream = new FileOutputStream(file);
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 95, outputStream);
+            outputStream.close();
+            bitmap.recycle();
+            MediaController.saveFile(file.getAbsolutePath(), context, 0, AndroidUtilities.generateFileName(0, "jpg"), "image/jpeg", null);
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, LocaleController.getString(R.string.SaveWallpaperToGalleryDone)).show();
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
     }
 
     private void showChatThemeBottomSheet() {

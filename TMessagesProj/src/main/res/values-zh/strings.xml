@@ -23,4 +23,7 @@
     <string name="LoginApiReference">参考 Api</string>
     <string name="FilterHideAllFolders">隐藏全部分组标签</string>
     <string name="FilterHideAllFoldersInfo">启用后，标签栏将只显示非默认文件夹，「全部对话」会被隐藏；长按顶栏可临时显示。</string>
+    <string name="SaveWallpaperToGallery">保存背景到相册</string>
+    <string name="SaveWallpaperToGalleryDone">背景已保存到相册</string>
+    <string name="ViewLinkedChannel">查看频道</string>
 </resources>

@@ -596,6 +596,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int start_secret_chat = 20;
     private final static int gallery_menu_save = 21;
     private final static int view_discussion = 22;
+    private final static int view_linked_channel = 25;
     private final static int delete_topic = 23;
     private final static int report = 24;
 
@@ -2779,6 +2780,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     presentFragment(StatisticActivity.create(chat, false));
                 } else if (id == view_discussion) {
                     openDiscussion();
+                } else if (id == view_linked_channel) {
+                    openLinkedChannel();
                 } else if (id == gift_premium) {
                     onGiftPermiumClicked();
                 } else if (id == send_money) {
@@ -7216,6 +7219,38 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
         Bundle args = new Bundle();
         args.putLong("chat_id", chatInfo.linked_chat_id);
+        if (!getMessagesController().checkCanOpenChat(args, ProfileActivity.this)) {
+            return;
+        }
+        presentFragment(new ChatActivity(args));
+    }
+
+    private long findLinkedChannelId() {
+        if (chatId == 0) {
+            return 0;
+        }
+        TLRPC.Chat current = getMessagesController().getChat(chatId);
+        if (current == null || !current.megagroup) {
+            return 0;
+        }
+        if (current.linked_chat_id != 0) {
+            return current.linked_chat_id;
+        }
+        for (TLRPC.Chat c : getMessagesController().getChats().values()) {
+            if (c != null && !c.megagroup && c.linked_chat_id == chatId) {
+                return c.id;
+            }
+        }
+        return 0;
+    }
+
+    private void openLinkedChannel() {
+        long linkedChannelId = findLinkedChannelId();
+        if (linkedChannelId == 0) {
+            return;
+        }
+        Bundle args = new Bundle();
+        args.putLong("chat_id", linkedChannelId);
         if (!getMessagesController().checkCanOpenChat(args, ProfileActivity.this)) {
             return;
         }
@@ -12545,6 +12580,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                     if (topicId == 0) {
                         otherItem.addSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
+                    }
+                    if (findLinkedChannelId() != 0) {
+                        otherItem.addSubItem(view_linked_channel, R.drawable.msg_discussion, LocaleController.getString(R.string.ViewLinkedChannel));
                     }
                     if (chat.creator) {
                         otherItem.addColoredGap();
