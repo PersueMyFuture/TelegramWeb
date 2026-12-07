@@ -241,6 +241,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
     private static final LongSparseArray<CharSequence> replyDrafts = new LongSparseArray<>();
     public boolean fromBottomSheet;
     private boolean paused;
+    private boolean manuallyPaused;
     private long playerSavedPosition;
     private StoriesIntro storiesIntro;
 
@@ -458,7 +459,14 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                             if (peerView != null && peerView.currentStory.isLive()) {
                                 return false;
                             }
-                            switchByTap(e.getX() > containerView.getMeasuredWidth() * 0.33f);
+                            final float tapX = e.getX();
+                            final float width = containerView.getMeasuredWidth();
+                            if (tapX > width * 0.33f && tapX < width * 0.67f) {
+                                manuallyPaused = !manuallyPaused;
+                                updatePlayingMode();
+                                return true;
+                            }
+                            switchByTap(tapX > width * 0.33f);
                         }
                     }
                     return false;
@@ -2249,6 +2257,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             isOverlayVisible ||
             isInTextSelectionMode ||
             isLikesReactions ||
+            manuallyPaused ||
             progressToDismiss != 0 ||
             storiesIntro != null ||
             ATTACH_TO_FRAGMENT && fragment != null && fragment.getLastStoryViewer() != this
