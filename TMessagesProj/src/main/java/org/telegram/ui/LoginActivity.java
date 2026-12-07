@@ -2114,10 +2114,11 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 addView(qrLoginView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 12, 32, 0));
 
                 TextView apiSettingsView = new TextView(context);
-                apiSettingsView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+                apiSettingsView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+                apiSettingsView.setTypeface(AndroidUtilities.bold());
                 apiSettingsView.setGravity(Gravity.CENTER);
                 apiSettingsView.setText(LocaleController.getString(R.string.LoginApiCredentials));
-                ThemeBind.textColor(apiSettingsView, Theme.key_windowBackgroundWhiteGrayText);
+                ThemeBind.textColor(apiSettingsView, Theme.key_windowBackgroundWhiteBlueText);
                 apiSettingsView.setPadding(dp(12), dp(2), dp(12), dp(8));
                 apiSettingsView.setOnClickListener(v -> TgxApiCredentials.showDialog(LoginActivity.this));
                 addView(apiSettingsView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 32, 0, 32, 0));

@@ -424,6 +424,9 @@ public class SharedConfig {
             info.available = ping > 0;
             info.importTime = infoImportTime;
             info.lastConnectedTime = infoLastConnectedTime;
+            if (info.importTime <= 0) {
+                info.importTime = System.currentTimeMillis();
+            }
 
             return info;
         }

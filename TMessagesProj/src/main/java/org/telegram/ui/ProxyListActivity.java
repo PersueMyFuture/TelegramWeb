@@ -79,9 +79,11 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.SlideChooseView;
 
+import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Collections;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -164,6 +166,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         private boolean isSelectionEnabled;
 
         private int color;
+        private CharSequence timeSuffix;
 
         public TextDetailProxyCell(Context context) {
             super(context);
@@ -216,12 +219,23 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                     ? proxyInfo.settings.getAddress() + " (WEB)"
                     : proxyInfo.settings.getAddress() + ":" + proxyInfo.settings.getPort());
             currentInfo = proxyInfo;
+            if (groupMode == 2) {
+                timeSuffix = getString(R.string.ProxyImportTimeLabel) + " " + formatProxyTime(proxyInfo.importTime);
+            } else if (groupMode == 0) {
+                timeSuffix = getString(R.string.ProxyLastConnectTimeLabel) + " " + (proxyInfo.lastConnectedTime > 0 ? formatProxyTime(proxyInfo.lastConnectedTime) : getString(R.string.ProxyGroupNever));
+            } else {
+                timeSuffix = null;
+            }
         }
 
         public void updateStatus() {
             int colorKey;
             if (SharedConfig.currentProxy == currentInfo && useProxySettings) {
                 if (currentConnectionState == ConnectionsManager.ConnectionStateConnected || currentConnectionState == ConnectionsManager.ConnectionStateUpdating) {
+                    if (currentInfo.lastConnectedTime == 0) {
+                        currentInfo.lastConnectedTime = System.currentTimeMillis();
+                        SharedConfig.saveProxyList();
+                    }
                     colorKey = Theme.key_windowBackgroundWhiteBlueText6;
                     if (currentInfo.ping != 0) {
                         valueTextView.setText(getString(R.string.Connected) + ", " + LocaleController.formatString("Ping", R.string.Ping, currentInfo.ping));
@@ -254,6 +268,9 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             color = Theme.getColor(colorKey);
             valueTextView.setTag(colorKey);
             valueTextView.setTextColor(color);
+            if (!TextUtils.isEmpty(timeSuffix)) {
+                valueTextView.setText(valueTextView.getText() + " · " + timeSuffix);
+            }
             if (checkDrawable != null) {
                 checkDrawable.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.MULTIPLY));
             }
@@ -871,6 +888,17 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             }
         }
         return -1;
+    }
+
+    private static String formatProxyTime(long millis) {
+        if (millis <= 0) {
+            return "";
+        }
+        try {
+            return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(millis));
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private void importProxiesFromClipboard() {
