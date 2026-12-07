@@ -372,6 +372,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
     final VideoPlayerSharedScope playerSharedScope;
     final AnimationNotificationsLocker notificationsLocker;
     private AnimatedFloat progressToHideInterface = new AnimatedFloat(this);
+    private boolean uiHidden;
     private AnimatedFloat linesAlpha = new AnimatedFloat(this);
     private float prevToHideProgress;
     public long videoDuration;
@@ -7454,7 +7455,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
     private void updateViewOffsets() {
         float progressToDismissLocal = delegate.getProgressToDismiss();
         float progressToKeyboardLocal;
-        progressToHideInterface.set(isLongPressed ? 1f : 0);
+        progressToHideInterface.set(uiHidden || isLongPressed ? 1f : 0);
 
         if (lastOpenedKeyboardHeight != 0 && animateKeyboardOpening) {
             progressToKeyboardLocal = MathUtils.clamp(animatingKeyboardHeight / lastOpenedKeyboardHeight, 0, 1f);
@@ -7892,6 +7893,17 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
 
     private AccountInstance getAccountInstance() {
         return AccountInstance.getInstance(currentAccount);
+    }
+
+    public boolean isUiHidden() {
+        return uiHidden;
+    }
+
+    public void setUiHidden(boolean hidden) {
+        if (uiHidden != hidden) {
+            uiHidden = hidden;
+            invalidate();
+        }
     }
 
     public float getCurrentStoryProgress() {

@@ -39,6 +39,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.window.OnBackInvokedDispatcher;
 
 import androidx.annotation.NonNull;
@@ -242,6 +243,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
     public boolean fromBottomSheet;
     private boolean paused;
     private StorySeekBar seekBar;
+    private ImageView centerPlayButton;
     private boolean seekBarDragging;
     private final Runnable seekBarUpdater = new Runnable() {
         @Override
@@ -490,7 +492,14 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                                 updatePlayingMode();
                                 return true;
                             }
-                            switchByTap(tapX > width * 0.33f);
+                            if (peerView != null && peerView.isUiHidden()) {
+                                peerView.setUiHidden(false);
+                                return true;
+                            }
+                            if (peerView != null) {
+                                peerView.setUiHidden(true);
+                            }
+                            return true;
                         }
                     }
                     return false;
@@ -1782,6 +1791,20 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             }
         });
         windowView.addView(seekBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 26, Gravity.BOTTOM | Gravity.LEFT, 24, 0, 24, 78));
+        centerPlayButton = new ImageView(context);
+        centerPlayButton.setScaleType(ImageView.ScaleType.CENTER);
+        centerPlayButton.setImageResource(R.drawable.ic_play);
+        centerPlayButton.setColorFilter(0xFFFFFFFF);
+        centerPlayButton.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(28), 0x66000000));
+        centerPlayButton.setVisibility(View.GONE);
+        centerPlayButton.setOnClickListener(v -> {
+            final PeerStoriesView peerView = getCurrentPeerView();
+            if (peerView != null) {
+                manuallyPaused = !manuallyPaused;
+                updatePlayingMode();
+            }
+        });
+        windowView.addView(centerPlayButton, LayoutHelper.createFrame(56, 56, Gravity.CENTER));
         AndroidUtilities.cancelRunOnUIThread(seekBarUpdater);
         AndroidUtilities.runOnUIThread(seekBarUpdater, 100);
         windowView.setClipChildren(false);
@@ -1862,7 +1885,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
 
         checkInSilentMode();
         if (ATTACH_TO_FRAGMENT) {
-            lockOrientation(true);
+            lockOrientation(false);
         }
 
         if (!ATTACH_TO_FRAGMENT) {
@@ -2324,6 +2347,10 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             pause = true;
         }
 
+        if (centerPlayButton != null) {
+            centerPlayButton.setVisibility(manuallyPaused && getCurrentPeerView() != null ? View.VISIBLE : View.GONE);
+            centerPlayButton.setImageResource(manuallyPaused ? R.drawable.ic_play : R.drawable.ic_pause);
+        }
         storiesViewPager.setPaused(pause);
         if (playerHolder != null) {
             if (pause) {
