@@ -352,6 +352,7 @@ public class PinchToZoomHelper {
     }
 
     boolean panClampedX;
+    private float pinchBaseScale = 1f;
 
     public boolean panZoom(float dx, float dy) {
         if (!inOverlayMode) {
@@ -793,7 +794,13 @@ public class PinchToZoomHelper {
                 pinchStartDistance = (float) Math.hypot(ev.getX(1) - ev.getX(0), ev.getY(1) - ev.getY(0));
                 pinchStartCenterX = pinchCenterX = (ev.getX(0) + ev.getX(1)) / 2.0f;
                 pinchStartCenterY = pinchCenterY = (ev.getY(0) + ev.getY(1)) / 2.0f;
-                pinchScale = 1f;
+                if (persistZoom && finishProgress > 0f && pinchScale > 0.01f) {
+                    pinchBaseScale = pinchScale;
+                } else {
+                    pinchBaseScale = 1f;
+                    pinchTranslationX = 0f;
+                    pinchTranslationY = 0f;
+                }
 
                 pointerId1 = ev.getPointerId(0);
                 pointerId2 = ev.getPointerId(1);
@@ -816,7 +823,10 @@ public class PinchToZoomHelper {
                 finishZoom();
                 return false;
             }
-            pinchScale = (float) Math.hypot(ev.getX(index2) - ev.getX(index1), ev.getY(index2) - ev.getY(index1)) / pinchStartDistance;
+            pinchScale = pinchBaseScale * (float) Math.hypot(ev.getX(index2) - ev.getX(index1), ev.getY(index2) - ev.getY(index1)) / pinchStartDistance;
+            if (pinchScale < 1f && pinchBaseScale > 1f) {
+                pinchScale = Math.max(1f, pinchScale);
+            }
             if (pinchScale > 1.005f && !isInOverlayMode()) {
                 pinchStartDistance = (float) Math.hypot(ev.getX(index2) - ev.getX(index1), ev.getY(index2) - ev.getY(index1));
                 pinchStartCenterX = pinchCenterX = (ev.getX(index1) + ev.getX(index2)) / 2.0f;
