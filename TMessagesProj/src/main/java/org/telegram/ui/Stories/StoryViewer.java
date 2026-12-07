@@ -245,6 +245,8 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
     private StorySeekBar seekBar;
     private ImageView centerPlayButton;
     private boolean seekBarDragging;
+    private long lastTapTime;
+    private float lastTapX, lastTapY;
     private final Runnable seekBarUpdater = new Runnable() {
         @Override
         public void run() {
@@ -481,6 +483,15 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                             if (peerView != null && peerView.currentStory.isLive()) {
                                 return false;
                             }
+                            final long now = System.currentTimeMillis();
+                            if (peerView != null && now - lastTapTime < 300 && Math.abs(e.getX() - lastTapX) < AndroidUtilities.dp(90) && Math.abs(e.getY() - lastTapY) < AndroidUtilities.dp(90)) {
+                                lastTapTime = 0;
+                                peerView.toggleDoubleTapZoom(e.getX(), e.getY());
+                                return true;
+                            }
+                            lastTapTime = now;
+                            lastTapX = e.getX();
+                            lastTapY = e.getY();
                             if (peerView != null && peerView.pinchToZoomHelper.isZoomed()) {
                                 peerView.pinchToZoomHelper.resetZoom();
                                 return true;

@@ -7895,6 +7895,14 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
         return AccountInstance.getInstance(currentAccount);
     }
 
+    public void toggleDoubleTapZoom(float x, float y) {
+        if (pinchToZoomHelper.isZoomed()) {
+            pinchToZoomHelper.resetZoom();
+        } else {
+            pinchToZoomHelper.setZoom(storyContainer, 2.25f, x, y);
+        }
+    }
+
     public boolean isUiHidden() {
         return uiHidden;
     }

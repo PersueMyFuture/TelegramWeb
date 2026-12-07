@@ -351,6 +351,20 @@ public class PinchToZoomHelper {
         invalidateViews();
     }
 
+    public void setZoom(View child, float scale, float centerX, float centerY) {
+        if (!inOverlayMode) {
+            startZoom(child, null, null, null, null, 0);
+        }
+        pinchScale = scale;
+        pinchCenterX = centerX;
+        pinchCenterY = centerY;
+        pinchTranslationX = 0f;
+        pinchTranslationY = 0f;
+        finishProgress = 1f;
+        isInPinchToZoomTouchMode = false;
+        invalidateViews();
+    }
+
     public void clear() {
         if (inOverlayMode) {
             if (callback != null) {
