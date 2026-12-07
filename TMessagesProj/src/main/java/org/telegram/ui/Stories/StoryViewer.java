@@ -1398,12 +1398,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
 
                 @Override
                 public void shouldSwitchToNext() {
-                    PeerStoriesView peerView = storiesViewPager.getCurrentPeerView();
-                    if (!peerView.switchToNext(true)) {
-                        if (!storiesViewPager.switchToNext(true)) {
-                            close(true);
-                        }
-                    }
+                    //playing finished: stay on this story, wait for user to swipe
                 }
 
                 @Override
