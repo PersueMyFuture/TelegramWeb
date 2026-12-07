@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="PreferIPv6">优先 IPv6</string>
+    <string name="ProxyGroupMode">分组依据</string>
+    <string name="ProxyGroupNone">不分组</string>
+    <string name="ProxyGroupByRecent">最近连接时间</string>
+    <string name="ProxyGroupByAvailability">可用性</string>
+    <string name="ProxyGroupByImport">导入时间</string>
+    <string name="ProxyGroupWithin3Days">三天内</string>
+    <string name="ProxyGroupWithinWeek">一周内</string>
+    <string name="ProxyGroupWithinMonth">一月内</string>
+    <string name="ProxyGroupOverMonth">超过一月</string>
+    <string name="ProxyGroupNever">从未</string>
+    <string name="ProxyGroupExcellent">优</string>
+    <string name="ProxyGroupGood">良</string>
+    <string name="ProxyGroupPoor">差</string>
+    <string name="ProxyGroupUnavailable">不可用</string>
+    <string name="ProxySelectAll">全选</string>
+    <string name="ProxyImportFromClipboard">从剪贴板导入</string>
+    <string name="ProxyImportFromClipboardNoProxy">剪贴板里没有代理链接</string>
+    <string name="ProxyImportFromClipboardSuccess">已导入 %1$d 个代理</string>
+    <string name="ProxyRefresh">刷新</string>
+    <string name="LoginApiReference">参考 Api</string>
+    <string name="FilterHideAllFolders">隐藏全部分组标签</string>
+    <string name="FilterHideAllFoldersInfo">启用后，标签栏将只显示非默认文件夹，「全部对话」会被隐藏；长按顶栏可临时显示。</string>
+</resources>

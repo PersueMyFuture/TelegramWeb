@@ -460,6 +460,10 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         });
 
         groupMode = MessagesController.getGlobalMainSettings().getInt("proxy_group_mode", -1);
+        String savedCollapsed = MessagesController.getGlobalMainSettings().getString("proxy_collapsed_groups", "");
+        if (!savedCollapsed.isEmpty()) {
+            collapsedGroups.addAll(java.util.Arrays.asList(savedCollapsed.split("\n")));
+        }
         listAdapter = new ListAdapter(context);
 
         fragmentView = new FrameLayout(context);
@@ -899,6 +903,14 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         if (!collapsedGroups.remove(key)) {
             collapsedGroups.add(key);
         }
+        StringBuilder sb = new StringBuilder();
+        for (String group : collapsedGroups) {
+            if (sb.length() > 0) {
+                sb.append('\n');
+            }
+            sb.append(group);
+        }
+        MessagesController.getGlobalMainSettings().edit().putString("proxy_collapsed_groups", sb.toString()).apply();
         updateRows(true);
     }
 
