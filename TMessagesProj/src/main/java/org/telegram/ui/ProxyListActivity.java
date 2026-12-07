@@ -136,6 +136,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
     private List<SharedConfig.ProxyInfo> selectedItems = new ArrayList<>();
     private List<SharedConfig.ProxyInfo> proxyList = new ArrayList<>();
     private boolean wasCheckedAllList;
+    private GestureDetector headerGestureDetector;
+    private int headerGestureAttachTries;
 
     public class TextDetailProxyCell extends FrameLayout implements Theme.Colorable {
 
@@ -455,20 +457,6 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             }
         });
 
-        final GestureDetector backToTopGesture = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
-            @Override
-            public boolean onDoubleTap(MotionEvent e) {
-                if (listView != null) {
-                    listView.stopScroll();
-                    layoutManager.scrollToPositionWithOffset(0, 0);
-                }
-                return true;
-            }
-        });
-        final SimpleTextView titleTextView = simpleActionBar.getTitleTextView();
-        if (titleTextView != null) {
-            titleTextView.setOnTouchListener((v, event) -> backToTopGesture.onTouchEvent(event));
-        }
         groupMode = MessagesController.getGlobalMainSettings().getInt("proxy_group_mode", -1);
         listAdapter = new ListAdapter(context);
 
@@ -484,6 +472,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         listView.setLayoutManager(layoutManager = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
         frameLayout.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP | Gravity.LEFT));
         listView.setAdapter(listAdapter);
+        listView.post(this::attachHeaderDoubleTap);
         listView.setOnItemClickListener((view, position) -> {
             if (position == useProxyRow) {
                 if (SharedConfig.currentProxy == null) {
@@ -686,10 +675,37 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         return super.onBackPressed(invoked);
     }
 
+    private void attachHeaderDoubleTap() {
+        if (headerGestureDetector == null) {
+            headerGestureDetector = new GestureDetector(simpleActionBar.getContext(), new GestureDetector.SimpleOnGestureListener() {
+                @Override
+                public boolean onDoubleTap(MotionEvent e) {
+                    if (listView != null && layoutManager != null) {
+                        listView.stopScroll();
+                        layoutManager.scrollToPositionWithOffset(0, 0);
+                    }
+                    return true;
+                }
+            });
+        }
+        SimpleTextView title = simpleActionBar.getTitleTextView();
+        if (title == null) {
+            if (++headerGestureAttachTries < 10) {
+                if (listView != null) {
+                    listView.postDelayed(this::attachHeaderDoubleTap, 200);
+                }
+            }
+            return;
+        }
+        title.setClickable(true);
+        title.setOnTouchListener((v, event) -> {
+            headerGestureDetector.onTouchEvent(event);
+            return true;
+        });
+    }
+
     private void updateRows(boolean notify) {
         rowCount = 0;
-        proxyAddRow = rowCount++;
-        importClipboardRow = rowCount++;
         useProxyRow = rowCount++;
         ipv6Row = rowCount++;
         if (useProxySettings && SharedConfig.currentProxy != null && SharedConfig.proxyList.size() > 1 && IS_PROXY_ROTATION_AVAILABLE) {
@@ -711,6 +727,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         } else {
             useProxyShadowRow = -1;
         }
+        proxyAddRow = rowCount++;
+        importClipboardRow = rowCount++;
         connectionsHeaderRow = rowCount++;
         groupModeRow = rowCount++;
 
