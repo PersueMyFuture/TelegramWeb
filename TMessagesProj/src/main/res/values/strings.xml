@@ -12174,4 +12174,5 @@
     <string name="SaveWallpaperToGallery">Save wallpaper to gallery</string>
     <string name="SaveWallpaperToGalleryDone">Wallpaper saved to gallery</string>
     <string name="ViewLinkedChannel">View channel</string>
+    <string name="StoryToggleInterface">Show/Hide Interface</string>
 </resources>

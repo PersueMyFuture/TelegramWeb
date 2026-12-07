@@ -1532,6 +1532,16 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
 
                 @Override
                 protected void onCreate(ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout) {
+                    ActionBarMenuSubItem toggleUiItem = ActionBarMenuItem.addItem(popupLayout, R.drawable.msg_stories_myhide, getString(R.string.StoryToggleInterface), false, resourcesProvider);
+                    toggleUiItem.setOnClickListener(v -> {
+                        setUiHidden(!isUiHidden());
+                        if (storyViewer != null) {
+                            storyViewer.updatePlayingMode();
+                        }
+                        if (popupMenu != null) {
+                            popupMenu.dismiss();
+                        }
+                    });
                     if (canEditStory || currentStory.uploadingStory != null) {
                         TL_stories.StoryItem storyItem = currentStory.storyItem;
                         if (currentStory.uploadingStory != null) {

@@ -944,7 +944,11 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                                 return true;
                             }
                             if (swipeAction == MotionEvent.ACTION_UP && !dispatchTapMoved && System.currentTimeMillis() - dispatchTapDownTime < 320 && !isClosed) {
+                                final boolean uiWasHidden = peerStoriesView.isUiHidden() || peerStoriesView.pinchToZoomHelper.isZoomed();
                                 handleTap(ev.getX(), ev.getY());
+                                if (uiWasHidden) {
+                                    return true;
+                                }
                             }
                         }
                     }
@@ -2140,7 +2144,18 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                 AndroidUtilities.cancelRunOnUIThread(pendingTapRunnable);
                 pendingTapRunnable = null;
             }
-            peerView.toggleDoubleTapZoom(x, y);
+            if (peerView.currentStory.isVideo()) {
+                manuallyPaused = !manuallyPaused;
+                if (!manuallyPaused && peerView.playerSharedScope != null && peerView.playerSharedScope.player != null) {
+                    final long dur = peerView.playerSharedScope.player.getDuration();
+                    if (dur > 0 && peerView.playerSharedScope.player.getCurrentPosition() >= dur - 150) {
+                        peerView.playerSharedScope.player.seekTo(0);
+                    }
+                }
+                updatePlayingMode();
+            } else {
+                peerView.toggleDoubleTapZoom(x, y);
+            }
             return;
         }
         lastTapTime = now;
@@ -2152,12 +2167,6 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             pendingTapRunnable = null;
             lastTapTime = 0;
             if (isClosed) {
-                return;
-            }
-            final float width = containerView != null ? containerView.getMeasuredWidth() : AndroidUtilities.displaySize.x;
-            if (!wasZoomed && x > width * 0.33f && x < width * 0.67f && tapPeer.currentStory.isVideo()) {
-                manuallyPaused = !manuallyPaused;
-                updatePlayingMode();
                 return;
             }
             tapPeer.setUiHidden(!tapPeer.isUiHidden());
