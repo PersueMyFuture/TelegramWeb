@@ -2114,18 +2114,15 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         lastTapTime = now;
         lastTapX = x;
         lastTapY = y;
-        if (peerView.pinchToZoomHelper.isZoomed()) {
-            // 放大状态下单击不立即复位，双击（toggleDoubleTapZoom）才还原
-            return;
-        }
+        final boolean wasZoomed = peerView.pinchToZoomHelper.isZoomed();
         final PeerStoriesView tapPeer = peerView;
         pendingTapRunnable = () -> {
             pendingTapRunnable = null;
-            if (isClosed || tapPeer.pinchToZoomHelper.isZoomed()) {
+            if (isClosed) {
                 return;
             }
             final float width = containerView != null ? containerView.getMeasuredWidth() : AndroidUtilities.displaySize.x;
-            if (x > width * 0.33f && x < width * 0.67f && tapPeer.currentStory.isVideo()) {
+            if (!wasZoomed && x > width * 0.33f && x < width * 0.67f && tapPeer.currentStory.isVideo()) {
                 manuallyPaused = !manuallyPaused;
                 updatePlayingMode();
                 return;
@@ -2133,7 +2130,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             tapPeer.setUiHidden(!tapPeer.isUiHidden());
             updatePlayingMode();
         };
-        AndroidUtilities.runOnUIThread(pendingTapRunnable, 260);
+        AndroidUtilities.runOnUIThread(pendingTapRunnable, 200);
     }
 
     private void handleSwipe(float dx) {
