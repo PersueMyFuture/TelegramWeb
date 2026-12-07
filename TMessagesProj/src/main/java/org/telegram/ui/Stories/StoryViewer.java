@@ -277,6 +277,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
     private float zoomPanLastX = -1;
     private float zoomPanLastY = -1;
     private float zoomPanOverflow;
+    private Runnable pendingTapRunnable;
     private long playerSavedPosition;
     private StoriesIntro storiesIntro;
 
@@ -978,6 +979,10 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                                 zoomPanLastX = ev.getX();
                                 zoomPanLastY = ev.getY();
                             } else if (ev.getAction() == MotionEvent.ACTION_UP) {
+                                if (pendingTapRunnable != null) {
+                                    AndroidUtilities.cancelRunOnUIThread(pendingTapRunnable);
+                                    pendingTapRunnable = null;
+                                }
                                 if (Math.abs(zoomPanOverflow) > dp(80)) {
                                     panPeer.pinchToZoomHelper.resetZoom();
                                     switchByTap(zoomPanOverflow < 0);
@@ -1049,7 +1054,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                         float dx = Math.abs(startX - ev.getX());
                         final float tapDx = ev.getX() - tapDownX;
                         final float tapDy = ev.getY() - tapDownY;
-                        if (Math.abs(tapDx) > dp(8) || Math.abs(tapDy) > dp(8)) {
+                        if (Math.abs(tapDx) > AndroidUtilities.touchSlop || Math.abs(tapDy) > AndroidUtilities.touchSlop) {
                             tapMoved = true;
                         }
                         tapLastX = ev.getX();
@@ -2091,7 +2096,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         return true;
     }
 
-    private void handleTap(float x, float y) {
+    private void handleTap(final float x, final float y) {
         final PeerStoriesView peerView = getCurrentPeerView();
         if (peerView == null || peerView.currentStory == null || peerView.currentStory.isLive()) {
             return;
@@ -2099,6 +2104,10 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         final long now = System.currentTimeMillis();
         if (now - lastTapTime < 300 && Math.abs(x - lastTapX) < dp(90) && Math.abs(y - lastTapY) < dp(90)) {
             lastTapTime = 0;
+            if (pendingTapRunnable != null) {
+                AndroidUtilities.cancelRunOnUIThread(pendingTapRunnable);
+                pendingTapRunnable = null;
+            }
             peerView.toggleDoubleTapZoom(x, y);
             return;
         }
@@ -2109,14 +2118,22 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             // 放大状态下单击不立即复位，双击（toggleDoubleTapZoom）才还原
             return;
         }
-        final float width = containerView != null ? containerView.getMeasuredWidth() : AndroidUtilities.displaySize.x;
-        if (x > width * 0.33f && x < width * 0.67f && peerView.currentStory.isVideo()) {
-            manuallyPaused = !manuallyPaused;
+        final PeerStoriesView tapPeer = peerView;
+        pendingTapRunnable = () -> {
+            pendingTapRunnable = null;
+            if (isClosed || tapPeer.pinchToZoomHelper.isZoomed()) {
+                return;
+            }
+            final float width = containerView != null ? containerView.getMeasuredWidth() : AndroidUtilities.displaySize.x;
+            if (x > width * 0.33f && x < width * 0.67f && tapPeer.currentStory.isVideo()) {
+                manuallyPaused = !manuallyPaused;
+                updatePlayingMode();
+                return;
+            }
+            tapPeer.setUiHidden(!tapPeer.isUiHidden());
             updatePlayingMode();
-            return;
-        }
-        peerView.setUiHidden(!peerView.isUiHidden());
-        updatePlayingMode();
+        };
+        AndroidUtilities.runOnUIThread(pendingTapRunnable, 260);
     }
 
     private void handleSwipe(float dx) {
