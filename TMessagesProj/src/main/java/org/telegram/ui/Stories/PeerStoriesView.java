@@ -7894,6 +7894,31 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
         return AccountInstance.getInstance(currentAccount);
     }
 
+    public float getCurrentStoryProgress() {
+        if (currentStory.isVideo() && playerSharedScope.player != null) {
+            long d = playerSharedScope.player.getDuration();
+            if (d <= 0) d = videoDuration;
+            if (d <= 0) return 0f;
+            return Utilities.clamp(playerSharedScope.player.getCurrentPosition() / (float) d, 1f, 0f);
+        }
+        return Utilities.clamp(currentImageTime / (float) IMAGE_LIVE_TIME, 1f, 0f);
+    }
+
+    public void seekStoryTo(float progress) {
+        float p = Utilities.clamp(progress, 1f, 0f);
+        if (currentStory.isVideo() && playerSharedScope.player != null) {
+            long d = playerSharedScope.player.getDuration();
+            if (d <= 0) d = videoDuration;
+            if (d > 0) {
+                playerSharedScope.player.seekTo((long) (d * p));
+            }
+        } else if (!currentStory.isVideo()) {
+            currentImageTime = (long) (IMAGE_LIVE_TIME * p);
+            lastDrawTime = System.currentTimeMillis();
+            invalidate();
+        }
+    }
+
     public static class VideoPlayerSharedScope {
         public LivePlayer livePlayer;
         public StoryViewer.VideoPlayerHolder player;

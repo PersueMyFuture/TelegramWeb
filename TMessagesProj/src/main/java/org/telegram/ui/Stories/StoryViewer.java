@@ -241,6 +241,26 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
     private static final LongSparseArray<CharSequence> replyDrafts = new LongSparseArray<>();
     public boolean fromBottomSheet;
     private boolean paused;
+    private StorySeekBar seekBar;
+    private boolean seekBarDragging;
+    private final Runnable seekBarUpdater = new Runnable() {
+        @Override
+        public void run() {
+            if (isClosed || seekBar == null) {
+                return;
+            }
+            final PeerStoriesView peerView = getCurrentPeerView();
+            if (peerView != null) {
+                if (!seekBarDragging) {
+                    seekBar.setProgress(peerView.getCurrentStoryProgress());
+                }
+                seekBar.setVisibility(peerView.currentStory.isLive() ? View.GONE : View.VISIBLE);
+            } else {
+                seekBar.setVisibility(View.GONE);
+            }
+            AndroidUtilities.runOnUIThread(this, 50);
+        }
+    };
     private boolean manuallyPaused;
     private long playerSavedPosition;
     private StoriesIntro storiesIntro;
@@ -1740,6 +1760,30 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
 
         AndroidUtilities.removeFromParent(containerView);
         windowView.addView(containerView);
+        seekBar = new StorySeekBar(context);
+        seekBar.setSeekListener(new StorySeekBar.SeekListener() {
+            @Override
+            public void onSeekStart() {
+                seekBarDragging = true;
+            }
+
+            @Override
+            public void onSeek(float progress) {
+                final PeerStoriesView peerView = getCurrentPeerView();
+                if (peerView != null) {
+                    peerView.seekStoryTo(progress);
+                }
+            }
+
+            @Override
+            public void onSeekEnd() {
+                seekBarDragging = false;
+                updatePlayingMode();
+            }
+        });
+        windowView.addView(seekBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 26, Gravity.BOTTOM | Gravity.LEFT, 24, 0, 24, 78));
+        AndroidUtilities.cancelRunOnUIThread(seekBarUpdater);
+        AndroidUtilities.runOnUIThread(seekBarUpdater, 100);
         windowView.setClipChildren(false);
 
         if (isSingleStory) {
@@ -3219,6 +3263,98 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             }
             liveView.setScope(0, null);
             dismiss();
+        }
+    }
+
+    private static class StorySeekBar extends View {
+        interface SeekListener {
+            void onSeekStart();
+            void onSeek(float progress);
+            void onSeekEnd();
+        }
+
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF rect = new RectF();
+        private float progress;
+        private boolean dragging;
+        private SeekListener seekListener;
+
+        public StorySeekBar(Context context) {
+            super(context);
+        }
+
+        public void setSeekListener(SeekListener listener) {
+            seekListener = listener;
+        }
+
+        public void setProgress(float value) {
+            progress = Utilities.clamp(value, 1f, 0f);
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            int w = getWidth();
+            int h = getHeight();
+            float trackH = Math.max(2, AndroidUtilities.dp(3));
+            float cy = h / 2f;
+            float radius = trackH / 2f;
+            float lineY = cy - radius;
+            rect.set(0, lineY, w, lineY + trackH);
+            paint.setColor(0x55FFFFFF);
+            canvas.drawRoundRect(rect, radius, radius, paint);
+            rect.set(0, lineY, Math.max(trackH, progress * w), lineY + trackH);
+            paint.setColor(0xFFFFFFFF);
+            canvas.drawRoundRect(rect, radius, radius, paint);
+            canvas.drawCircle(Math.max(AndroidUtilities.dp(6), progress * w), cy, AndroidUtilities.dp(dragging ? 7 : 5), paint);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent event) {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    dragging = true;
+                    if (getParent() != null) {
+                        getParent().requestDisallowInterceptTouchEvent(true);
+                    }
+                    if (seekListener != null) {
+                        seekListener.onSeekStart();
+                    }
+                    updateFromTouch(event);
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    if (dragging) {
+                        updateFromTouch(event);
+                    }
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (dragging) {
+                        updateFromTouch(event);
+                        dragging = false;
+                        if (getParent() != null) {
+                            getParent().requestDisallowInterceptTouchEvent(false);
+                        }
+                        if (seekListener != null) {
+                            seekListener.onSeekEnd();
+                        }
+                    }
+                    return true;
+            }
+            return super.onTouchEvent(event);
+        }
+
+        private void updateFromTouch(MotionEvent event) {
+            int w = getWidth();
+            if (w <= 0) {
+                return;
+            }
+            float p = Utilities.clamp(event.getX() / (float) w, 1f, 0f);
+            progress = p;
+            invalidate();
+            if (seekListener != null) {
+                seekListener.onSeek(p);
+            }
         }
     }
 }
