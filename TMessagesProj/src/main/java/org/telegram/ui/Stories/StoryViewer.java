@@ -896,6 +896,8 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                 }
 
                 SparseArray<Float> lastX = new SparseArray<>();
+                float storySwipeDownX, storySwipeDownY;
+                boolean storySwipeHorizontal;
 
                 @Override
                 public boolean dispatchTouchEvent(MotionEvent ev) {
@@ -903,6 +905,36 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                     PeerStoriesView peerStoriesView = storiesViewPager.getCurrentPeerView();
                     if (peerStoriesView != null && peerStoriesView.checkTextSelectionEvent(ev)) {
                         return true;
+                    }
+                    if (peerStoriesView != null && !isClosed) {
+                        final int swipeAction = ev.getActionMasked();
+                        if (swipeAction == MotionEvent.ACTION_DOWN) {
+                            storySwipeDownX = ev.getX();
+                            storySwipeDownY = ev.getY();
+                            storySwipeHorizontal = false;
+                        } else if (swipeAction == MotionEvent.ACTION_MOVE && ev.getPointerCount() == 1 && !peerStoriesView.pinchToZoomHelper.isZoomed()) {
+                            final float sdx = ev.getX() - storySwipeDownX;
+                            final float sdy = ev.getY() - storySwipeDownY;
+                            if (!storySwipeHorizontal && Math.abs(sdx) > AndroidUtilities.touchSlop * 1.5f && Math.abs(sdx) > Math.abs(sdy) * 1.2f) {
+                                storySwipeHorizontal = true;
+                            }
+                            if (storySwipeHorizontal) {
+                                return true;
+                            }
+                        } else if (swipeAction == MotionEvent.ACTION_UP || swipeAction == MotionEvent.ACTION_CANCEL) {
+                            if (storySwipeHorizontal) {
+                                final float sdx = ev.getX() - storySwipeDownX;
+                                storySwipeHorizontal = false;
+                                if (swipeAction == MotionEvent.ACTION_UP && Math.abs(sdx) > dp(50)) {
+                                    if (pendingTapRunnable != null) {
+                                        AndroidUtilities.cancelRunOnUIThread(pendingTapRunnable);
+                                        pendingTapRunnable = null;
+                                    }
+                                    switchByTap(sdx < 0);
+                                }
+                                return true;
+                            }
+                        }
                     }
                     if (isLikesReactions) {
                         if (peerStoriesView != null && peerStoriesView.checkReactionEvent(ev)) {
