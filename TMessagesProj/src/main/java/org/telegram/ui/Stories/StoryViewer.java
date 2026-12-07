@@ -259,7 +259,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                 if (video && !seekBarDragging) {
                     seekBar.setProgress(peerView.getCurrentStoryProgress());
                 }
-                seekBar.setVisibility(video && !peerView.currentStory.isLive() ? View.VISIBLE : View.GONE);
+                seekBar.setVisibility(video && !peerView.currentStory.isLive() && !peerView.isUiHidden() ? View.VISIBLE : View.GONE);
             } else {
                 seekBar.setVisibility(View.GONE);
             }
@@ -2089,6 +2089,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             return;
         }
         peerView.setUiHidden(!peerView.isUiHidden());
+        updatePlayingMode();
     }
 
     private void handleSwipe(float dx) {
@@ -2384,7 +2385,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
 
         if (centerPlayButton != null) {
             final PeerStoriesView currentPeerView = getCurrentPeerView();
-            centerPlayButton.setVisibility(manuallyPaused && currentPeerView != null && currentPeerView.currentStory.isVideo() ? View.VISIBLE : View.GONE);
+            centerPlayButton.setVisibility(manuallyPaused && currentPeerView != null && currentPeerView.currentStory.isVideo() && !currentPeerView.isUiHidden() ? View.VISIBLE : View.GONE);
             centerPlayButton.setImageResource(manuallyPaused ? R.drawable.ic_play : R.drawable.ic_pause);
         }
         storiesViewPager.setPaused(pause);
