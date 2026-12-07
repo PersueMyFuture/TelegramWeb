@@ -1175,13 +1175,6 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                             peerView.liveCommentsView.setAllowTouches(true);
                         }
                     }
-                    if (ev.getAction() == MotionEvent.ACTION_UP && !isClosed) {
-                        if (!tapMoved && System.currentTimeMillis() - tapDownTime < 320) {
-                            handleTap(ev.getX(), ev.getY());
-                        } else if (swipeNavigation && !inSwipeToDissmissMode && !isLongpressed && progressToOpen == 1f) {
-                            handleSwipe(ev.getX() - tapDownX);
-                        }
-                    }
                     boolean selfViewsViewVisible = selfStoryViewsView != null && selfStoryViewsView.progressToOpen == 1f;
                     if (!inSwipeToDissmissMode && !selfViewsViewVisible) {
                         gestureDetector.onTouchEvent(ev);
