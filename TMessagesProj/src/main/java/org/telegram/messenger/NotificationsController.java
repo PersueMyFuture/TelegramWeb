@@ -3875,6 +3875,12 @@ public class NotificationsController extends BaseController implements Notificat
 
     @TargetApi(26)
     private String validateChannelId(long dialogId, long topicId, String name, long[] vibrationPattern, int ledColor, Uri sound, int importance, boolean isDefault, boolean isInApp, boolean isSilent, int type) {
+        if (!isSilent && sound != null) {
+            sound = Settings.System.DEFAULT_NOTIFICATION_URI;
+            if (importance < NotificationManager.IMPORTANCE_HIGH) {
+                importance = NotificationManager.IMPORTANCE_HIGH;
+            }
+        }
         ensureGroupsCreated();
 
         SharedPreferences preferences = getAccountInstance().getNotificationsSettings();
@@ -4716,6 +4722,14 @@ public class NotificationsController extends BaseController implements Notificat
                     } catch (Throwable ignore) {
 
                     }
+                }
+            }
+
+            if (silent != 1 && !notifyDisabled) {
+                mBuilder.setPriority(NotificationCompat.PRIORITY_HIGH);
+                mBuilder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+                if (Build.VERSION.SDK_INT < 26) {
+                    mBuilder.setSound(Settings.System.DEFAULT_NOTIFICATION_URI, AudioManager.STREAM_NOTIFICATION);
                 }
             }
 
