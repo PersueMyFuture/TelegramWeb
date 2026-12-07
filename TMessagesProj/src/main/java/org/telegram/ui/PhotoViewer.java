@@ -21052,6 +21052,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     }
                 }
             }
+            if (videoPlayer != null && isCurrentVideo && aspectRatioFrameLayout != null && aspectRatioFrameLayout.getVisibility() == View.VISIBLE
+                    && currentMessageObject != null && (currentMessageObject.isGif() || currentMessageObject.isRoundVideo())) {
+                manuallyPaused = true;
+                toggleVideoPlayer();
+                return true;
+            }
             if ((photoViewerWebView == null || !photoViewerWebView.isControllable() || photoViewerWebView.isPlaying() || !isActionBarVisible) && !(currentMessageObject != null && currentMessageObject.isSponsored())) {
                 toggleActionBar(!isActionBarVisible, true);
             }
