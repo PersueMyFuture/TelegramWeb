@@ -4846,6 +4846,19 @@ public class AndroidUtilities {
             textView.setGravity(Gravity.CENTER);
         }
 
+        final TextView addOnlyView = TextHelper.makeTextView(activity, 15, Theme.key_windowBackgroundWhiteBlueText, false);
+        addOnlyView.setText(getString(R.string.AddProxyToListOnly));
+        addOnlyView.setGravity(Gravity.CENTER);
+        addOnlyView.setPadding(dp(14), dp(10), dp(14), dp(10));
+        addOnlyView.setOnClickListener(v -> {
+            SharedConfig.addProxy(new SharedConfig.ProxyInfo(settings));
+            SharedConfig.saveProxyList();
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged);
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_SUCCESS, getString(R.string.ProxyAddedSuccess));
+            dismiss.run();
+        });
+        linearLayout.addView(addOnlyView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.FILL_HORIZONTAL, 14, 12, 14, 0));
+
         final ButtonWithCounterView buttonView = new ButtonWithCounterView(activity, null).setRound();
         buttonView.setText(getString(R.string.ConnectingConnectProxy));
         buttonView.setOnClickListener(v -> {
