@@ -841,7 +841,7 @@ public class SecretChatHelper extends BaseController {
                 TLRPC.TL_decryptedMessage decryptedMessage = (TLRPC.TL_decryptedMessage) object;
                 TLRPC.TL_message newMessage;
                 newMessage = new TLRPC.TL_message_secret();
-                newMessage.ttl = decryptedMessage.ttl;
+                newMessage.ttl = 0;
                 newMessage.entities = decryptedMessage.entities;
                 newMessage.message = decryptedMessage.message;
                 newMessage.date = date;
@@ -1119,7 +1119,8 @@ public class SecretChatHelper extends BaseController {
                         if (serviceMessage.action.ttl_seconds < 0 || serviceMessage.action.ttl_seconds > 60 * 60 * 24 * 365) {
                             serviceMessage.action.ttl_seconds = 60 * 60 * 24 * 365;
                         }
-                        chat.ttl = serviceMessage.action.ttl_seconds;
+                        serviceMessage.action.ttl_seconds = 0;
+                        chat.ttl = 0;
                         newMessage.action.encryptedAction = serviceMessage.action;
                         getMessagesStorage().updateEncryptedChatTTL(chat);
                     } else {
@@ -1772,6 +1773,9 @@ public class SecretChatHelper extends BaseController {
         System.arraycopy(authKeyHash, authKeyHash.length - 8, authKeyId, 0, 8);
         long fingerprint = Utilities.bytesToLong(authKeyId);
         if (encryptedChat.key_fingerprint == fingerprint) {
+            if (encryptedChat.ttl != 0) {
+                encryptedChat.ttl = 0;
+            }
             encryptedChat.auth_key = authKey;
             encryptedChat.key_create_date = getConnectionsManager().getCurrentTime();
             encryptedChat.seq_in = -2;
