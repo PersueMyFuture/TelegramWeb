@@ -40,6 +40,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -1269,13 +1270,30 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             addView(label, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.LEFT | Gravity.CENTER_VERTICAL, 21, 0, 0, 0));
 
             spinner = new Spinner(context);
-            GradientDrawable spinnerBackground = new GradientDrawable();
-            spinnerBackground.setShape(GradientDrawable.RECTANGLE);
-            spinnerBackground.setCornerRadius(AndroidUtilities.dp(4));
-            spinnerBackground.setColor(Color.TRANSPARENT);
-            spinnerBackground.setStroke(AndroidUtilities.dp(1), Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-            spinner.setBackground(spinnerBackground);
-            spinner.setPadding(AndroidUtilities.dp(10), 0, AndroidUtilities.dp(10), 0);
+            spinner.setBackground(null);
+            spinner.setPadding(AndroidUtilities.dp(10), 0, 0, 0);
+
+            final int groupControlTextColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);
+            GradientDrawable groupControlBackground = new GradientDrawable();
+            groupControlBackground.setShape(GradientDrawable.RECTANGLE);
+            groupControlBackground.setCornerRadius(AndroidUtilities.dp(8));
+            int alpha = (groupControlTextColor >>> 24) * 16 / 255;
+            groupControlBackground.setColor((groupControlTextColor & 0x00FFFFFF) | (alpha << 24));
+            groupControlBackground.setStroke(AndroidUtilities.dp(1), groupControlTextColor);
+            LinearLayout groupControl = new LinearLayout(context);
+            groupControl.setOrientation(LinearLayout.HORIZONTAL);
+            groupControl.setGravity(Gravity.CENTER_VERTICAL);
+            groupControl.setBackground(groupControlBackground);
+            groupControl.addView(spinner, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT));
+
+            ImageView groupArrow = new ImageView(context);
+            groupArrow.setImageResource(R.drawable.ic_arrow_drop_down);
+            groupArrow.setScaleType(ImageView.ScaleType.CENTER);
+            groupArrow.setColorFilter(new PorterDuffColorFilter(groupControlTextColor, PorterDuff.Mode.MULTIPLY));
+            groupArrow.setContentDescription(getString(R.string.ProxyGroupMode));
+            groupArrow.setOnClickListener(v -> spinner.performClick());
+            groupControl.addView(groupArrow, LayoutHelper.createLinear(20, 20, Gravity.CENTER_VERTICAL, 0, 0, 6, 0));
+            addView(groupControl, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 34, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 56, 0));
             final String[] options = new String[]{
                     getString(R.string.ProxyGroupNone),
                     getString(R.string.ProxyGroupByRecent),
@@ -1326,7 +1344,6 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                 public void onNothingSelected(AdapterView<?> parent) {
                 }
             });
-            addView(spinner, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 52, 0));
 
             ImageView refreshView = new ImageView(context);
             refreshView.setImageResource(R.drawable.msg_retry);
