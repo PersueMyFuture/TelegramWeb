@@ -1,6 +1,6 @@
 # Telegram Android 无混淆构建
 
-本仓库是 [Telegram Android 官方源码](https://github.com/DrKLO/Telegram) 的构建分支，目标只有一个：**产出无混淆的 arm64-v8a APK**，方便调试、抓包、排查问题与二次研究。
+本仓库是 [Telegram Android 官方源码](https://github.com/DrKLO/Telegram) 的构建分支，目标只有一个：**产出无混淆的 arm64-v8a APK**，方便调试、抓包、排查问题与二次研究。在此基础上加了一批自用增强：扫码登录、代理列表分组、聊天文件夹/背景/通知调整、Stories 手势与播放控制等（见下文各节）。
 
 - 所有产物使用仓库内的 `TMessagesProj/config/release.keystore` 签名
 - 构建在 GitHub Actions 中进行，每次 push 自动触发
@@ -66,13 +66,46 @@ public static String APP_HASH = "b18441a1ff607e10a989891a5462e627";
   - 最近连接时间与导入时间：三天内 / 一周内 / 一月内 / 超过一月 / 从未
   - 可用性：优（延迟 < 200ms）/ 良（200–500ms）/ 差（> 500ms）/ 不可用
   - 选定分组依据后会展示该依据下全部组名（含空组），组名右侧显示条目数
-- 每个分组标题右侧有 **Select all**，一键选中/取消整组；点标题折叠/展开该组，长按标题也能全选
-- 底部新增 **Import from clipboard**：读取剪贴板中的 `tg://proxy?...` 链接（支持多行、逗号/分号/空格分隔）批量导入
+- 每个分组标题右侧有 **Select all**，一键选中/取消整组；点标题折叠/展开该组，长按标题也能全选；折叠状态会持久化，刷新或重进列表不丢
+- 列表顶部「添加代理」「Import from clipboard」紧跟在「自动切换代理」下方
+- 顶栏右侧菜单新增 **刷新**：重新检测所有代理的可用性与延迟
+- **双击顶栏标题**回到列表顶部
+- 底部新增 **Import from clipboard**：读取剪贴板里的代理并批量导入，支持
+  - `tg://proxy?...` / `tg://socks?...` / `tg://webproxy?...`
+  - `https://t.me/proxy?...`（也支持 `telegram.me`、`telegram.dog`，缺 `https://` 会自动补齐）
+  - 纯文本 `server:port:secret`
+  - 多行、逗号/分号/空格分隔都可以，自动去重
+- 分组下拉按钮做了样式统一：半透明底色 + 展开箭头，跟随主题强调色
 
 实现要点：
 
-- `TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java`：`buildProxyRows()` 负责分组与排序、`ProxyGroupCell` 是分组标题单元格、`importProxiesFromClipboard()` 处理批量导入
-- `TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java`：`ProxyInfo` 新增 `importTime` / `lastConnectedTime`，代理列表存储 schema 升到 v4（旧数据按「从未」处理）
+- `TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java`：`buildProxyRows()` 负责分组与排序、`ProxyGroupCell` 是分组标题单元格、`ProxyGroupSpinnerCell` 是分组下拉、`importProxiesFromClipboard()` / `parseProxyFromText()` 处理批量导入
+- `TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java`：`ProxyInfo` 新增 `importTime` / `lastConnectedTime`，代理列表存储 schema 升到 v4（旧数据按「从未」处理）；分组折叠状态与分组依据分别存在 `proxy_collapsed_groups`、`proxy_group_mode`
+
+## 会话与聊天
+
+- **隐藏「全部对话」标签**：「设置 → 聊天设置 → 文件夹」新增开关，开启后标签栏只隐藏「全部对话」，默认顺延显示下一个文件夹；**长按顶部 Telegram 标题**可临时显示「全部对话」并跳过去，手动切到其他文件夹后自动收起
+- **保存聊天背景到相册**：聊天窗口右上角菜单 →「保存背景到相册」，优先保存自定义背景的原始图片，没有原图时保存当前渲染结果；保存后通知相册刷新
+- **频道 ↔ 讨论群互跳**：频道资料页菜单「查看讨论组」跳到关联群，群资料页菜单「查看频道」跳到关联频道
+- **忽略私聊倒计时自毁**：接收私聊（含 secret chat）时自动把对方的 TTL 置 0，避免消息到期消失
+- **通知统一**：除已设为静音的会话外，其余通知统一使用系统默认提示音，并强制高优先级（悬浮横幅 + 锁屏可见）
+- **本地缓存自动清理默认「从不」**：私聊/群组/频道/动态四类缓存保留期默认都改成「从不」
+
+## Stories 预览器（Posts）
+
+- **视频 / 动图**：底部显示可拖动的进度条；中间显示播放/暂停按钮；**双击播放/暂停**；播放结束后停在当前 story，不自动跳下一个（再点播放从头重播）
+- **图片**：不自动翻页；左右滑切换同一条 story 的下一张子图，边界处才切到下一条 story
+- **缩放**：双击放大 / 再次双击还原；双指缩放连续（第二次缩放从当前比例继续，锚定手指中点不漂移）；放大后单指可平移，平移有边界，到边界继续用力划动会切到上/下一个
+- **界面显隐**：单击任意位置（含放大状态）显示/隐藏界面；隐藏后不会再误点到下层的按钮；右上角菜单也提供「显示/隐藏界面」
+- **横屏**：支持横屏展示
+- **修复**：图片不再被误判为视频（之前图片会显示视频进度条/播放按钮）
+
+实现要点：`TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java`（触摸分流、进度条、中心按钮）、`PeerStoriesView.java`（UI 显隐、双击缩放、子图切换）、`PinchToZoomHelper.java`（双指缩放锚点、平移边界、`persistZoom`）
+
+## 登录页与系统设置
+
+- 登录页手机号输入下方新增 **API ID / API Hash** 入口：可临时切到自定义 api_id/api_hash（弹窗带「参考 Api」链接），保存后自动重启生效，也可一键恢复默认
+- 省电设置里的 **液态玻璃** 开关不再受 Android 版本 / 设备性能等级限制，强制显示
 
 ## 构建与发布
 
