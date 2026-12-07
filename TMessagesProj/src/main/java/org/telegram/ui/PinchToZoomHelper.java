@@ -804,7 +804,7 @@ public class PinchToZoomHelper {
                 pinchStartDistance = (float) Math.hypot(ev.getX(1) - ev.getX(0), ev.getY(1) - ev.getY(0));
                 pinchStartCenterX = pinchCenterX = (ev.getX(0) + ev.getX(1)) / 2.0f;
                 pinchStartCenterY = pinchCenterY = (ev.getY(0) + ev.getY(1)) / 2.0f;
-                if (persistZoom && finishProgress > 0f && pinchScale > 0.01f) {
+                if (persistZoom && inOverlayMode && finishProgress > 0f && pinchScale > 0.01f) {
                     final float q0x = (ev.getX(0) + ev.getX(1)) / 2.0f;
                     final float q0y = (ev.getY(0) + ev.getY(1)) / 2.0f;
                     pinchAnchorContentX = (q0x - pinCenterX() * (1f - pinchScale) - pinchScale * pinchTranslationX) / pinchScale;
