@@ -2718,7 +2718,6 @@
     <string name="Proxy">Proxy</string>
     <string name="ProxyConnections">Connections</string>
     <string name="ProxyAddedSuccess">Proxy added.</string>
-    <string name="AddProxyToListOnly">Add to list only</string>
     <string name="AddProxy">Add Proxy</string>
     <string name="DeleteProxy">Delete Proxy?</string>
     <string name="DeleteProxyTitle">Delete Proxy</string>

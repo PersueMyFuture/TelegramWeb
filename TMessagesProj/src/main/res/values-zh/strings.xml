@@ -27,5 +27,4 @@
     <string name="SaveWallpaperToGalleryDone">背景已保存到相册</string>
     <string name="ViewLinkedChannel">查看频道</string>
     <string name="StoryToggleInterface">显示/隐藏界面</string>
-    <string name="AddProxyToListOnly">仅添加到列表</string>
 </resources>
