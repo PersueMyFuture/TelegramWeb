@@ -98,6 +98,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
     private final static boolean IS_PROXY_ROTATION_AVAILABLE = true;
     private static final int MENU_DELETE = 0;
     private static final int MENU_SHARE = 1;
+    private static final int MENU_REFRESH = 2;
 
     private ListAdapter listAdapter;
     private RecyclerListView listView;
@@ -456,9 +457,14 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             public void onItemClick(int id) {
                 if (id == -1) {
                     finishFragment();
+                } else if (id == MENU_REFRESH) {
+                    refreshProxyChecks();
                 }
             }
         });
+        SimpleActionBarMenu headerMenu = simpleActionBar.createMenu();
+        ActionBarMenuItem refreshMenuItem = headerMenu.addItem(MENU_REFRESH, R.drawable.msg_retry);
+        refreshMenuItem.setContentDescription(getString(R.string.ProxyRefresh));
 
         groupMode = MessagesController.getGlobalMainSettings().getInt("proxy_group_mode", -1);
         String savedCollapsed = MessagesController.getGlobalMainSettings().getString("proxy_collapsed_groups", "");
@@ -645,6 +651,9 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                         if (button != null) {
                             ThemeBind.textColor(button, Theme.key_text_RedBold);
                         }
+                        break;
+                    case MENU_REFRESH:
+                        refreshProxyChecks();
                         break;
                     case MENU_SHARE:
                         StringBuilder links = new StringBuilder();
@@ -1293,7 +1302,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             groupArrow.setContentDescription(getString(R.string.ProxyGroupMode));
             groupArrow.setOnClickListener(v -> spinner.performClick());
             groupControl.addView(groupArrow, LayoutHelper.createLinear(20, 20, Gravity.CENTER_VERTICAL, 0, 0, 6, 0));
-            addView(groupControl, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 34, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 56, 0));
+            addView(groupControl, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 34, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 16, 0));
             final String[] options = new String[]{
                     getString(R.string.ProxyGroupNone),
                     getString(R.string.ProxyGroupByRecent),
@@ -1345,13 +1354,6 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                 }
             });
 
-            ImageView refreshView = new ImageView(context);
-            refreshView.setImageResource(R.drawable.msg_retry);
-            refreshView.setScaleType(ImageView.ScaleType.CENTER);
-            ThemeBind.colorFilter(refreshView, Theme.key_windowBackgroundWhiteGrayText2, PorterDuff.Mode.MULTIPLY);
-            refreshView.setContentDescription(getString(R.string.ProxyRefresh));
-            refreshView.setOnClickListener(v -> refreshProxyChecks());
-            addView(refreshView, LayoutHelper.createFrame(40, 48, Gravity.RIGHT | Gravity.CENTER_VERTICAL, 0, 0, 6, 0));
         }
 
         void setMode(int mode) {
