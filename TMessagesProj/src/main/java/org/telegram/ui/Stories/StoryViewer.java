@@ -2150,6 +2150,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         final PeerStoriesView tapPeer = peerView;
         pendingTapRunnable = () -> {
             pendingTapRunnable = null;
+            lastTapTime = 0;
             if (isClosed) {
                 return;
             }
