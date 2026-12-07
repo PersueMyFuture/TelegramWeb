@@ -166,7 +166,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         private boolean isSelectionEnabled;
 
         private int color;
-        private CharSequence timeSuffix;
+        private TextView timeView;
 
         public TextDetailProxyCell(Context context) {
             super(context);
@@ -192,6 +192,15 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             valueTextView.setPadding(0, 0, 0, 0);
             addView(valueTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, (LocaleController.isRTL ? 56 : 21), 35, (LocaleController.isRTL ? 21 : 56), 0));
 
+            timeView = new TextView(context);
+            timeView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
+            timeView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2));
+            timeView.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
+            timeView.setSingleLine(true);
+            timeView.setEllipsize(TextUtils.TruncateAt.END);
+            timeView.setVisibility(GONE);
+            addView(timeView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, (LocaleController.isRTL ? 56 : 21), 52, (LocaleController.isRTL ? 21 : 56), 0));
+
             checkImageView = new ImageView(context);
             checkImageView.setImageResource(R.drawable.msg_info);
             ThemeBind.colorFilter(checkImageView, Theme.key_windowBackgroundWhiteGrayText3, PorterDuff.Mode.MULTIPLY);
@@ -211,7 +220,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
 
         @Override
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-            super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(64) + 1, MeasureSpec.EXACTLY));
+            int height = timeView != null && timeView.getVisibility() == VISIBLE ? 84 : 64;
+            super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(height) + 1, MeasureSpec.EXACTLY));
         }
 
         public void setProxy(SharedConfig.ProxyInfo proxyInfo) {
@@ -219,12 +229,20 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                     ? proxyInfo.settings.getAddress() + " (WEB)"
                     : proxyInfo.settings.getAddress() + ":" + proxyInfo.settings.getPort());
             currentInfo = proxyInfo;
+            String timeText = null;
             if (groupMode == 2) {
-                timeSuffix = getString(R.string.ProxyImportTimeLabel) + " " + formatProxyTime(proxyInfo.importTime);
+                timeText = getString(R.string.ProxyImportTimeLabel) + ": " + formatProxyTime(proxyInfo.importTime);
             } else if (groupMode == 0) {
-                timeSuffix = getString(R.string.ProxyLastConnectTimeLabel) + " " + (proxyInfo.lastConnectedTime > 0 ? formatProxyTime(proxyInfo.lastConnectedTime) : getString(R.string.ProxyGroupNever));
-            } else {
-                timeSuffix = null;
+                timeText = getString(R.string.ProxyLastConnectTimeLabel) + ": " + (proxyInfo.lastConnectedTime > 0 ? formatProxyTime(proxyInfo.lastConnectedTime) : getString(R.string.ProxyGroupNever));
+            }
+            if (timeView != null) {
+                if (timeText != null) {
+                    timeView.setVisibility(VISIBLE);
+                    timeView.setText(timeText);
+                } else {
+                    timeView.setVisibility(GONE);
+                }
+                requestLayout();
             }
         }
 
@@ -268,9 +286,6 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             color = Theme.getColor(colorKey);
             valueTextView.setTag(colorKey);
             valueTextView.setTextColor(color);
-            if (!TextUtils.isEmpty(timeSuffix)) {
-                valueTextView.setText(valueTextView.getText() + " · " + timeSuffix);
-            }
             if (checkDrawable != null) {
                 checkDrawable.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.MULTIPLY));
             }
@@ -505,7 +520,6 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
             } else if (position >= proxyStartRow && position < proxyEndRow) {
                 Object rowItem = proxyItems.get(position - proxyStartRow);
                 if (rowItem instanceof String) {
-                    toggleGroup((String) rowItem);
                     return;
                 }
                 if (!selectedItems.isEmpty()) {
@@ -1032,6 +1046,11 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
     @Override
     public void onResume() {
         super.onResume();
+        int storedGroupMode = MessagesController.getGlobalMainSettings().getInt("proxy_group_mode", -1);
+        if (storedGroupMode != groupMode) {
+            groupMode = storedGroupMode;
+            updateRows(true);
+        }
         if (listAdapter != null) {
             listAdapter.notifyDataSetChanged();
         }
@@ -1147,6 +1166,15 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                     selectGroup((String) tag);
                 }
             });
+
+            OnClickListener toggle = v -> {
+                Object tag = getTag();
+                if (tag instanceof String) {
+                    toggleGroup((String) tag);
+                }
+            };
+            titleView.setOnClickListener(toggle);
+            chevronView.setOnClickListener(toggle);
         }
 
         private void bind(String title, boolean collapsed, boolean allSelected) {
