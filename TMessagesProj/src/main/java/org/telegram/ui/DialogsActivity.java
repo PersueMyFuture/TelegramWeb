@@ -1322,7 +1322,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         // 搜索界面上移，吃掉原本留给操作栏的空白；再加回标签栏与输入框的高度差，
                         // 使结果列表正好落在「输入框 + 标签栏」下方（paddingTop 里已含 48+50）
                         childTop -= Math.max(0, actionBar.getMeasuredHeight() - searchTop);
-                        childTop += dp(38);
+                        childTop += dp(58);
                     }
                 } else if (child instanceof DatabaseMigrationHint) {
                     childTop = actionBar.getMeasuredHeight();
