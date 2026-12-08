@@ -1289,11 +1289,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         childTop = lp.topMargin;
                 }
 
+                final int searchTop = actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0;
                 if (child == fragmentSearchField || child == searchTabsAndFiltersLayout || child == dialogStoriesCell) {
-                    childTop = actionBar.getMeasuredHeight();
-                    if (searchIsShowed && child == searchTabsAndFiltersLayout) {
-                        // 搜索界面显示输入框时，搜索标签栏要排在输入框下方
-                        childTop += dp(SEARCH_FIELD_HEIGHT);
+                    childTop = searchIsShowed ? searchTop : actionBar.getMeasuredHeight();
+                    if (searchIsShowed) {
+                        if (child == searchTabsAndFiltersLayout) {
+                            // 搜索界面：输入框在顶部，标签栏紧随其后
+                            childTop += dp(SEARCH_FIELD_HEIGHT);
+                        }
                     }
                     if (child != fragmentSearchField && child != dialogStoriesCell && child != searchTabsAndFiltersLayout) {
                         childTop += dp(SEARCH_FIELD_HEIGHT_HIDDEN);
@@ -1316,8 +1319,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 } else if (child == searchViewPager) {
                     childTop = -dp(ADDITIONAL_LIST_HEIGHT_DP);
                     if (searchIsShowed) {
-                        // 搜索界面把结果列表压到输入框和标签栏下方
-                        childTop += dp(SEARCH_FIELD_HEIGHT);
+                        // 搜索界面上移，吃掉原本留给操作栏的空白
+                        childTop -= Math.max(0, actionBar.getMeasuredHeight() - searchTop);
                     }
                 } else if (child instanceof DatabaseMigrationHint) {
                     childTop = actionBar.getMeasuredHeight();
