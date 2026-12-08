@@ -1291,6 +1291,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
                 if (child == fragmentSearchField || child == searchTabsAndFiltersLayout || child == dialogStoriesCell) {
                     childTop = actionBar.getMeasuredHeight();
+                    if (searchIsShowed && child == searchTabsAndFiltersLayout) {
+                        // 搜索界面显示输入框时，搜索标签栏要排在输入框下方
+                        childTop += dp(SEARCH_FIELD_HEIGHT);
+                    }
                     if (child != fragmentSearchField && child != dialogStoriesCell && child != searchTabsAndFiltersLayout) {
                         childTop += dp(SEARCH_FIELD_HEIGHT_HIDDEN);
                     }
