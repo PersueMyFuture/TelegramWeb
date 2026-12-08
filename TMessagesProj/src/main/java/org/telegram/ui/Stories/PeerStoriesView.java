@@ -7637,7 +7637,10 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
             if (child == null || child == liveCommentsShadowView) {
                 continue;
             }
-            if (child == headerView || child == optionsIconView || child == pipIconView || child == muteIconContainer || child == selfView || child == storyCaptionView || child == privacyButton) {
+            if (child == optionsIconView) {
+                child.setTranslationY(0);
+                child.setAlpha((1f - storyViewer.getProgressToSelfViews()) * (1f - outT));
+            } else if (child == headerView || child == pipIconView || child == muteIconContainer || child == selfView || child == storyCaptionView || child == privacyButton) {
                 float alpha = 1f;
                 if (child == muteIconContainer) {
                     alpha = muteIconViewAlpha;
@@ -7922,6 +7925,16 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
             uiHidden = hidden;
             invalidate();
         }
+    }
+
+    public boolean isOptionsIconAt(float screenX, float screenY) {
+        if (optionsIconView == null || optionsIconView.getVisibility() != View.VISIBLE) {
+            return false;
+        }
+        final int[] loc = new int[2];
+        optionsIconView.getLocationOnScreen(loc);
+        return screenX >= loc[0] && screenX <= loc[0] + optionsIconView.getWidth()
+                && screenY >= loc[1] && screenY <= loc[1] + optionsIconView.getHeight();
     }
 
     public float getCurrentStoryProgress() {

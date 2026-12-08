@@ -945,9 +945,13 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                             }
                             if (swipeAction == MotionEvent.ACTION_UP && !dispatchTapMoved && System.currentTimeMillis() - dispatchTapDownTime < 320 && !isClosed) {
                                 final boolean uiWasHidden = peerStoriesView.isUiHidden() || peerStoriesView.pinchToZoomHelper.isZoomed();
-                                handleTap(ev.getX(), ev.getY());
-                                if (uiWasHidden) {
-                                    return true;
+                                if (uiWasHidden && peerStoriesView.isUiHidden() && peerStoriesView.isOptionsIconAt(ev.getRawX(), ev.getRawY())) {
+                                    // 界面隐藏时右上角菜单常驻，点击交给菜单自己处理
+                                } else {
+                                    handleTap(ev.getX(), ev.getY());
+                                    if (uiWasHidden) {
+                                        return true;
+                                    }
                                 }
                             }
                         }
