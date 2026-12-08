@@ -4796,6 +4796,7 @@ public class AndroidUtilities {
         statusTextView[0].setDisablePaddingsOffsetY(true);
         statusTextView[0].setPadding(dp(12.66f), dp(9.33f), dp(12.66f), dp(9.33f));
         final boolean[] checking = new boolean[1];
+        final Runnable[] autoCheck = new Runnable[1];
         statusTextView[0].setText(replaceSingleLink(getString(R.string.ProxyBottomSheetCheckStatus), Theme.getColor(Theme.key_chat_messageLinkIn), () -> {
             if (checking[0]) return;
 
@@ -4823,6 +4824,7 @@ public class AndroidUtilities {
                 }
             };
 
+            autoCheck[0] = check;
             final SharedPreferences pref = MessagesController.getGlobalMainSettings();
             if (pref.getBoolean("proxycheckstatusip", false)) {
                 check.run();
@@ -4838,6 +4840,10 @@ public class AndroidUtilities {
                     .show();
             }
         }));
+        if (MessagesController.getGlobalMainSettings().getBoolean("proxycheckstatusip", false) && autoCheck[0] != null) {
+            // 打开代理链接即自动测速，跳过手动点「检查状态」
+            AndroidUtilities.runOnUIThread(autoCheck[0], 250);
+        }
         if (!TextUtils.isEmpty(secret)) {
             final TableView.TableRowFullContent tableRow = tableView.addFullRow(getString(R.string.UseProxyTelegramInfo2));
             tableRow.setFilled(true);
