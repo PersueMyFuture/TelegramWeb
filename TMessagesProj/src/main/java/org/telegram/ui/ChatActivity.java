@@ -29722,7 +29722,7 @@ public class ChatActivity extends BaseFragment implements
         if (!fragmentOpened) {
             animated = false;
         }
-        boolean show = pinnedMessageIds.size() > 1 && !pinnedMessageButtonShown;
+        boolean show = !pinnedMessageIds.isEmpty() && !pinnedMessageButtonShown;
         boolean visible = pinnedListButton.getTag() != null;
         boolean progressIsVisible = pinnedProgress.getTag() != null;
         boolean closeIsVisible = closePinned.getTag() != null;
