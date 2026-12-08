@@ -1315,6 +1315,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     }
                 } else if (child == searchViewPager) {
                     childTop = -dp(ADDITIONAL_LIST_HEIGHT_DP);
+                    if (searchIsShowed) {
+                        // 搜索界面把结果列表压到输入框和标签栏下方
+                        childTop += dp(SEARCH_FIELD_HEIGHT);
+                    }
                 } else if (child instanceof DatabaseMigrationHint) {
                     childTop = actionBar.getMeasuredHeight();
                 } else if (child instanceof ViewPage) {
