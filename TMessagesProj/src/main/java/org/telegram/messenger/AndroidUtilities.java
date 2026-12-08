@@ -4842,69 +4842,6 @@ public class AndroidUtilities {
             AndroidUtilities.runOnUIThread(doCheck, 250);
         }
         if (!TextUtils.isEmpty(secret)) {
-            tableView.addRow(getString(R.string.UseProxySecret), secret);
-        }
-        if (!TextUtils.isEmpty(user)) {
-            tableView.addRow(getString(R.string.UseProxyUsername), user);
-        }
-        if (!TextUtils.isEmpty(password)) {
-            tableView.addRow(getString(R.string.UseProxyPassword), password);
-        }
-        final ButtonSpan.TextViewButtons[] statusTextView = new ButtonSpan.TextViewButtons[1];
-        tableView.addRow(getString(R.string.ProxyStatus), "", statusTextView);
-        ((View) statusTextView[0].getParent()).setPadding(0, 0, 0, 0);
-        statusTextView[0].setDisablePaddingsOffsetY(true);
-        statusTextView[0].setPadding(dp(12.66f), dp(9.33f), dp(12.66f), dp(9.33f));
-        final boolean[] checking = new boolean[1];
-        final Runnable[] autoCheck = new Runnable[1];
-        statusTextView[0].setText(replaceSingleLink(getString(R.string.ProxyBottomSheetCheckStatus), Theme.getColor(Theme.key_chat_messageLinkIn), () -> {
-            if (checking[0]) return;
-
-            final Runnable check = () -> {
-                if (checking[0]) return;
-
-                checking[0] = true;
-                statusTextView[0].setText(getString(R.string.ProxyBottomSheetChecking) + "...");
-                statusTextView[0].clear();
-                try {
-                    ConnectionsManager.getInstance(UserConfig.selectedAccount).checkProxy(settings, time -> AndroidUtilities.runOnUIThread(() -> {
-                        checking[0] = false;
-                        if (time == -1) {
-                            statusTextView[0].setText(getString(R.string.Unavailable));
-                            ThemeBind.textColor(statusTextView[0], Theme.key_text_RedRegular);
-                        } else {
-                            statusTextView[0].setText(LocaleController.formatString(R.string.Ping2, time));
-                            ThemeBind.textColor(statusTextView[0], Theme.key_windowBackgroundWhiteGreenText);
-                        }
-                    }));
-                } catch (NumberFormatException ignored) {
-                    checking[0] = false;
-                    statusTextView[0].setText(getString(R.string.Unavailable));
-                    ThemeBind.textColor(statusTextView[0], Theme.key_text_RedRegular);
-                }
-            };
-
-            autoCheck[0] = check;
-            final SharedPreferences pref = MessagesController.getGlobalMainSettings();
-            if (pref.getBoolean("proxycheckstatusip", false)) {
-                check.run();
-            } else {
-                new AlertDialog.Builder(activity)
-                    .setTitle(getString(R.string.ProxyBottomSheetCheckWarning))
-                    .setMessage(getString(R.string.ProxyBottomSheetCheckWarningText))
-                    .setPositiveButton(getString(R.string.Proceed), (di, w) -> {
-                        pref.edit().putBoolean("proxycheckstatusip", true).apply();
-                        check.run();
-                    })
-                    .setNegativeButton(getString(R.string.Cancel), null)
-                    .show();
-            }
-        }));
-        if (MessagesController.getGlobalMainSettings().getBoolean("proxycheckstatusip", false) && autoCheck[0] != null) {
-            // 打开代理链接即自动测速，跳过手动点「检查状态」
-            AndroidUtilities.runOnUIThread(autoCheck[0], 250);
-        }
-        if (!TextUtils.isEmpty(secret)) {
             final TableView.TableRowFullContent tableRow = tableView.addFullRow(getString(R.string.UseProxyTelegramInfo2));
             tableRow.setFilled(true);
             final SpoilersTextView textView = (SpoilersTextView) tableRow.getChildAt(0);
