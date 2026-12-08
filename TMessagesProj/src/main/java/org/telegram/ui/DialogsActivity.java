@@ -1290,8 +1290,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
 
                 final int searchTop = actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0;
+                // 搜索框与标签栏整体下移 25px（density≈3.075 时约 8dp），列表绝对位置不动
+                final int searchBarOffset = dp(8);
                 if (child == fragmentSearchField || child == searchTabsAndFiltersLayout || child == dialogStoriesCell) {
-                    childTop = searchIsShowed ? searchTop : actionBar.getMeasuredHeight();
+                    childTop = searchIsShowed ? searchTop + searchBarOffset : actionBar.getMeasuredHeight();
                     if (searchIsShowed) {
                         if (child == searchTabsAndFiltersLayout) {
                             // 搜索界面：输入框在顶部，标签栏紧随其后

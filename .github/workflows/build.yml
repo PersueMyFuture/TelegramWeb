@@ -324,7 +324,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: Telegram-${{ steps.version.outputs.name }}-${{ github.run_number }}
-          name: "Telegram ${{ steps.version.outputs.name }}"
+          name: "Telegram ${{ steps.version.outputs.name }} #${{ github.run_number }}"
           body_path: release-body.md
           files: release-assets/*.apk
           fail_on_unmatched_files: false
