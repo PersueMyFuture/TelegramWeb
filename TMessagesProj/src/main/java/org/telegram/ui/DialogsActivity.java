@@ -3194,7 +3194,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (initialDialogsType == DIALOGS_TYPE_ADD_USERS_TO || isArchive() && getDialogsArray(currentAccount, initialDialogsType, folderId, false).isEmpty()) {
             searchItem.setVisibility(View.GONE);
         }
-        searchItem.setVisibility(View.GONE);
+        // 顶栏搜索图标常驻，聊天列表顶部的搜索框改由该图标唤起
 
         if (!onlySelect && searchString == null && folderId == 0 && communityId == 0) {
             doneItem = new ActionBarMenuItem(context, null, getThemedColor(Theme.key_actionBarDefaultSelector), getThemedColor(Theme.key_actionBarDefaultIcon), true);
@@ -5331,6 +5331,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         if (fragmentSearchField != null) {
             contentView.addView(fragmentSearchField, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP, 7, -2, 7, 0));
+            fragmentSearchField.setAlpha(0f);
+            fragmentSearchField.setVisibility(View.GONE);
         }
 
 
@@ -14056,9 +14058,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         final float alpha = factor0 * factor1 * factor2;
 
-        fragmentSearchField.setAlpha(alpha);
-        fragmentSearchField.setVisibility(alpha > 0 ? View.VISIBLE : View.GONE);
-        animatorSearchButtonVisible.setValue(alpha <= 0.01f, true);
+        // 强制隐藏聊天列表顶部的下拉搜索框，只保留顶栏搜索图标
+        fragmentSearchField.setAlpha(0f);
+        fragmentSearchField.setVisibility(View.GONE);
+        animatorSearchButtonVisible.setValue(true, true);
     }
 
     private void checkUi_searchFieldStyle() {
