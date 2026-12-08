@@ -7551,6 +7551,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private void showSearch(boolean show, boolean startFromDownloads, boolean animated, boolean forceNotOnlyDialogs) {
         animatorSearchVisible.setValue(show, animated);
+        // 搜索界面需要输入框本身可见（列表页上是隐藏的）
+        if (fragmentSearchField != null) {
+            fragmentSearchField.setAlpha(show ? 1f : 0f);
+            fragmentSearchField.setVisibility(show ? View.VISIBLE : View.GONE);
+        }
+        if (!show) {
+            checkUi_searchFieldVisibility();
+        }
 
         if (!show) {
             updateSpeedItem(false);
@@ -14060,10 +14068,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         final float alpha = factor0 * factor1 * factor2;
 
-        // 强制隐藏聊天列表顶部的下拉搜索框，只保留顶栏搜索图标
-        fragmentSearchField.setAlpha(0f);
-        fragmentSearchField.setVisibility(View.GONE);
-        animatorSearchButtonVisible.setValue(true, true);
+        // 聊天列表顶部不显示搜索框，只在搜索界面显示（此时顶栏图标让位）
+        final boolean searching = searchIsShowed || (searchViewPager != null && searchViewPager.getVisibility() == View.VISIBLE);
+        fragmentSearchField.setAlpha(searching ? 1f : 0f);
+        fragmentSearchField.setVisibility(searching ? View.VISIBLE : View.GONE);
+        animatorSearchButtonVisible.setValue(!searching, true);
     }
 
     private void checkUi_searchFieldStyle() {
