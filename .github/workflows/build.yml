@@ -43,10 +43,9 @@ jobs:
             file_suffix: "-PcLogin"
 
     env:
-      # beta 包可用独立签名（BETA_* secrets 未配置时自动回落到主 keystore）
-      ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD: ${{ matrix.label == 'beta' && secrets.BETA_RELEASE_STORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD }}
-      ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS: ${{ matrix.label == 'beta' && secrets.BETA_RELEASE_KEY_ALIAS || secrets.RELEASE_KEY_ALIAS }}
-      ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD: ${{ matrix.label == 'beta' && secrets.BETA_RELEASE_KEY_PASSWORD || secrets.RELEASE_KEY_PASSWORD }}
+      ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+      ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+      ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
 
     steps:
       - name: Checkout code
@@ -110,12 +109,7 @@ jobs:
       - name: Decode Keystore
         run: |
           mkdir -p TMessagesProj/config
-          if [ "${{ matrix.label }}" = "beta" ] && [ -n "${{ secrets.BETA_KEYSTORE_BASE64 }}" ]; then
-            echo "::notice::beta 使用独立签名 keystore"
-            echo "${{ secrets.BETA_KEYSTORE_BASE64 }}" | base64 -d > TMessagesProj/config/release.keystore
-          else
-            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > TMessagesProj/config/release.keystore
-          fi
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > TMessagesProj/config/release.keystore
 
       - name: Verify Keystore
         run: |
@@ -189,6 +183,24 @@ jobs:
                   raise SystemExit("BuildVars.java 中 APP_ID / APP_HASH 注入失败")
               bv.write_text(src)
 
+          # 3) beta 包不打签名，产物为 unsigned，便于手动 apksigner 签名
+          if pkg == "org.telegram.messenger.beta":
+              gradle = pathlib.Path("TMessagesProj_App/build.gradle")
+              text = gradle.read_text()
+              match = re.search(r"(standalone\s*\{)(.*?)(\n    \})", text, re.S)
+              if not match:
+                  raise SystemExit("未找到 TMessagesProj_App/build.gradle 中的 standalone 构建类型")
+              block = match.group(2)
+              new_block, count = re.subn(
+                  r"signingConfig signingConfigs\.release",
+                  "// signingConfig disabled: beta 产物保持 unsigned，由用户手动签名",
+                  block,
+                  count=1,
+              )
+              if count != 1:
+                  raise SystemExit("standalone 构建类型中未找到 signgingConfig release")
+              gradle.write_text(text[:match.start(2)] + new_block + text[match.end(2):])
+
           print(f"Target package: {pkg}")
           PY
           echo "=== applicationIdSuffix ==="
@@ -234,7 +246,11 @@ jobs:
             echo "::error::未找到 APK"
             exit 1
           fi
-          OUT="Telegram-${VER}-arm64${{ matrix.file_suffix }}.apk"
+          if [ "${{ matrix.label }}" = "beta" ]; then
+            OUT="Telegram-${VER}-arm64${{ matrix.file_suffix }}-unsigned.apk"
+          else
+            OUT="Telegram-${VER}-arm64${{ matrix.file_suffix }}.apk"
+          fi
           echo "Copying $APK -> $OUT"
           cp "$APK" "release-assets/${OUT}"
 
@@ -312,7 +328,7 @@ jobs:
             echo "| --- | --- | --- |"
             echo "| \`Telegram-${VERSION_NAME}-arm64.apk\` | \`org.telegram.messenger\` | 原版 release 包：无混淆，支持 FCM 消息推送 |"
             echo "| \`Telegram-${VERSION_NAME}-arm64-web.apk\` | \`org.telegram.messenger.web\` | Telegram Web（standalone 构建） |"
-            echo "| \`Telegram-${VERSION_NAME}-arm64-PcLogin.apk\` | \`org.telegram.messenger.beta\` | Telegram Web（standalone 构建）+ 使用官方 Pc 端登录 api，可绕过官方付费短信登录限制，验证码发送到其他已登录的 app；其余功能与 web 包相同 |"
+            echo "| \`Telegram-${VERSION_NAME}-arm64-PcLogin-unsigned.apk\` | \`org.telegram.messenger.beta\` | Telegram Web（standalone 构建）+ 使用官方 Pc 端登录 api，可绕过官方付费短信登录限制，验证码发送到其他已登录的 app；其余功能与 web 包相同；**未签名**，需自行 `apksigner sign` |"
             echo ""
             echo ""
             echo "<details>"
