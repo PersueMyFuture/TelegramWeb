@@ -43,9 +43,10 @@ jobs:
             file_suffix: "-PcLogin"
 
     env:
-      ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-      ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-      ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+      # beta 包可用独立签名（BETA_* secrets 未配置时自动回落到主 keystore）
+      ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD: ${{ matrix.label == 'beta' && secrets.BETA_RELEASE_STORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD }}
+      ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS: ${{ matrix.label == 'beta' && secrets.BETA_RELEASE_KEY_ALIAS || secrets.RELEASE_KEY_ALIAS }}
+      ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD: ${{ matrix.label == 'beta' && secrets.BETA_RELEASE_KEY_PASSWORD || secrets.RELEASE_KEY_PASSWORD }}
 
     steps:
       - name: Checkout code
@@ -109,7 +110,12 @@ jobs:
       - name: Decode Keystore
         run: |
           mkdir -p TMessagesProj/config
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > TMessagesProj/config/release.keystore
+          if [ "${{ matrix.label }}" = "beta" ] && [ -n "${{ secrets.BETA_KEYSTORE_BASE64 }}" ]; then
+            echo "::notice::beta 使用独立签名 keystore"
+            echo "${{ secrets.BETA_KEYSTORE_BASE64 }}" | base64 -d > TMessagesProj/config/release.keystore
+          else
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > TMessagesProj/config/release.keystore
+          fi
 
       - name: Verify Keystore
         run: |
