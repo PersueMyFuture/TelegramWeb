@@ -104,6 +104,7 @@ import androidx.core.math.MathUtils;
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.TransferSpeed;
 import org.telegram.messenger.AppGlobalConfig;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BotForumHelper;
@@ -15584,6 +15585,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
             } else {
                 str = String.format("%s / %s", AndroidUtilities.formatFileSize(loadedSize), totalStr);
+            }
+        }
+        if (currentMessageObject != null) {
+            final String transferredSpeed = TransferSpeed.format(currentMessageObject.getDialogId(), currentMessageObject.getId(), loadedSize);
+            if (transferredSpeed != null) {
+                str = str + " \u00b7 " + transferredSpeed;
             }
         }
         w = (int) Math.ceil(Theme.chat_infoPaint.measureText(str));

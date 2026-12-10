@@ -1,0 +1,275 @@
+package org.telegram.ui;
+
+import static org.telegram.messenger.AndroidUtilities.dp;
+
+import android.app.TimePickerDialog;
+import android.content.Context;
+import android.text.TextUtils;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.DefaultItemAnimator;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.OtherFeatures;
+import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.ActionBar;
+import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.Cells.HeaderCell;
+import org.telegram.ui.Cells.TextCheckCell;
+import org.telegram.ui.Cells.TextInfoPrivacyCell;
+import org.telegram.ui.Cells.TextSettingsCell;
+import org.telegram.ui.Components.CubicBezierInterpolator;
+import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.ListView.AdapterWithDiffUtils;
+import org.telegram.ui.Components.RecyclerListView;
+
+import java.util.ArrayList;
+import java.util.Locale;
+import java.util.Objects;
+
+public class OtherFeaturesActivity extends BaseFragment {
+
+    private RecyclerListView listView;
+    private ListAdapter adapter;
+    private final ArrayList<ItemInner> items = new ArrayList<>();
+
+    private static final int VIEW_TYPE_HEADER = 0;
+    private static final int VIEW_TYPE_CHECK = 1;
+    private static final int VIEW_TYPE_SETTINGS = 2;
+    private static final int VIEW_TYPE_SHADOW = 3;
+
+    private static final int ID_DND = 1;
+    private static final int ID_START = 2;
+    private static final int ID_END = 3;
+    private static final int ID_MODE_SILENT = 4;
+    private static final int ID_MODE_DEFER = 5;
+    private static final int ID_SPEED = 6;
+    private static final int ID_STORIES = 7;
+
+    @Override
+    protected boolean useSimpleActionBar() {
+        return true;
+    }
+
+    @Override
+    public View createView(Context context) {
+        setHasOwnBackground(true);
+
+        simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
+        simpleActionBar.setTitle("其他功能");
+        simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
+            @Override
+            public void onItemClick(int id) {
+                if (id == -1) {
+                    finishFragment();
+                }
+            }
+        });
+
+        fragmentView = new FrameLayout(context);
+        FrameLayout frameLayout = (FrameLayout) fragmentView;
+
+        listView = new RecyclerListView(context);
+        listView.setSections();
+        listView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false) {
+            @Override
+            public boolean supportsPredictiveItemAnimations() {
+                return false;
+            }
+        });
+        listView.setVerticalScrollBarEnabled(false);
+        listView.setSectionsDrawBackground(true);
+        listView.setLayoutAnimation(null);
+        listView.setAdapter(adapter = new ListAdapter());
+        DefaultItemAnimator itemAnimator = new DefaultItemAnimator();
+        itemAnimator.setDurations(350);
+        itemAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
+        itemAnimator.setDelayAnimations(false);
+        itemAnimator.setSupportsChangeAnimations(false);
+        listView.setItemAnimator(itemAnimator);
+        frameLayout.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        listView.setOnItemClickListener((view, position) -> {
+            if (position < 0 || position >= items.size()) {
+                return;
+            }
+            ItemInner item = items.get(position);
+            if (item.id == ID_DND) {
+                OtherFeatures.setDndEnabled(!OtherFeatures.isDndEnabled());
+                ((TextCheckCell) view).setChecked(OtherFeatures.isDndEnabled());
+                rebuild();
+            } else if (item.id == ID_MODE_SILENT) {
+                OtherFeatures.setDndMode(OtherFeatures.MODE_SILENT);
+                rebuild();
+            } else if (item.id == ID_MODE_DEFER) {
+                OtherFeatures.setDndMode(OtherFeatures.MODE_DEFER);
+                rebuild();
+            } else if (item.id == ID_SPEED) {
+                OtherFeatures.setShowSpeed(!OtherFeatures.isShowSpeed());
+                ((TextCheckCell) view).setChecked(OtherFeatures.isShowSpeed());
+            } else if (item.id == ID_STORIES) {
+                OtherFeatures.setStoriesTouch(!OtherFeatures.isStoriesTouch());
+                ((TextCheckCell) view).setChecked(OtherFeatures.isStoriesTouch());
+            } else if (item.id == ID_START) {
+                showTimePicker(true, (TextSettingsCell) view);
+            } else if (item.id == ID_END) {
+                showTimePicker(false, (TextSettingsCell) view);
+            }
+        });
+
+        rebuild();
+        return fragmentView;
+    }
+
+    private void showTimePicker(boolean start, TextSettingsCell cell) {
+        int minutes = start ? OtherFeatures.getDndStart() : OtherFeatures.getDndEnd();
+        TimePickerDialog dialog = new TimePickerDialog(getParentActivity(), (view, hourOfDay, minute) -> {
+            int value = hourOfDay * 60 + minute;
+            if (start) {
+                OtherFeatures.setDndStart(value);
+            } else {
+                OtherFeatures.setDndEnd(value);
+            }
+            rebuild();
+        }, minutes / 60, minutes % 60, true);
+        dialog.show();
+    }
+
+    private static String formatMinutes(int minutes) {
+        return String.format(Locale.US, "%02d:%02d", minutes / 60, minutes % 60);
+    }
+
+    private void rebuild() {
+        items.clear();
+        items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "免打扰"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_DND, "免打扰时段"));
+        items.add(new ItemInner(VIEW_TYPE_SETTINGS, ID_START, "开始时间", formatMinutes(OtherFeatures.getDndStart())));
+        items.add(new ItemInner(VIEW_TYPE_SETTINGS, ID_END, "结束时间", formatMinutes(OtherFeatures.getDndEnd())));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MODE_SILENT, "静默通知（时段内无声音无震动）"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MODE_DEFER, "延迟推送（时段结束后汇总通知）"));
+        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "免打扰时段按手机本地时间生效，跨天（如 23:00–07:00）自动处理。"));
+        items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "显示"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_SPEED, "显示传输速度（气泡 / 下载列表 / 播放器）"));
+        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "在文件气泡、下载列表和视频播放器日期旁显示当前下载/上传速度。"));
+        items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "Stories"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_STORIES, "Stories 触控增强（双指缩放保持 / 单击暂停）"));
+        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, null));
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
+        }
+    }
+
+    private static class ItemInner extends AdapterWithDiffUtils.Item {
+        public CharSequence text;
+        public CharSequence value;
+        public int id;
+
+        public ItemInner(int viewType, int id, CharSequence text) {
+            this(viewType, id, text, null);
+        }
+
+        public ItemInner(int viewType, int id, CharSequence text, CharSequence value) {
+            super(viewType, false);
+            this.id = id;
+            this.text = text;
+            this.value = value;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            ItemInner item = (ItemInner) o;
+            return id == item.id && viewType == item.viewType && Objects.equals(text, item.text) && Objects.equals(value, item.value);
+        }
+    }
+
+    private class ListAdapter extends AdapterWithDiffUtils {
+        @NonNull
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view;
+            if (viewType == VIEW_TYPE_HEADER) {
+                view = new HeaderCell(getContext());
+            } else if (viewType == VIEW_TYPE_CHECK) {
+                view = new TextCheckCell(getContext());
+            } else if (viewType == VIEW_TYPE_SETTINGS) {
+                view = new TextSettingsCell(getContext());
+            } else {
+                view = new TextInfoPrivacyCell(getContext());
+            }
+            return new RecyclerListView.Holder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+            if (position < 0 || position >= items.size()) return;
+            ItemInner item = items.get(position);
+            final boolean divider = position + 1 < items.size() && items.get(position + 1).viewType == item.viewType;
+            if (holder.getItemViewType() == VIEW_TYPE_HEADER) {
+                ((HeaderCell) holder.itemView).setText(item.text);
+            } else if (holder.getItemViewType() == VIEW_TYPE_SHADOW) {
+                TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
+                if (TextUtils.isEmpty(item.text)) {
+                    cell.setFixedSize(12);
+                    cell.setText(null);
+                } else {
+                    cell.setFixedSize(0);
+                    cell.setText(item.text);
+                }
+            } else if (holder.getItemViewType() == VIEW_TYPE_SETTINGS) {
+                TextSettingsCell cell = (TextSettingsCell) holder.itemView;
+                cell.setTextAndValue(item.text, item.value, divider);
+            } else if (holder.getItemViewType() == VIEW_TYPE_CHECK) {
+                TextCheckCell cell = (TextCheckCell) holder.itemView;
+                boolean checked;
+                if (item.id == ID_DND) {
+                    checked = OtherFeatures.isDndEnabled();
+                } else if (item.id == ID_MODE_SILENT) {
+                    checked = OtherFeatures.getDndMode() == OtherFeatures.MODE_SILENT;
+                } else if (item.id == ID_MODE_DEFER) {
+                    checked = OtherFeatures.getDndMode() == OtherFeatures.MODE_DEFER;
+                } else if (item.id == ID_SPEED) {
+                    checked = OtherFeatures.isShowSpeed();
+                } else if (item.id == ID_STORIES) {
+                    checked = OtherFeatures.isStoriesTouch();
+                } else {
+                    return;
+                }
+                cell.setTextAndCheck(item.text, checked, divider);
+            }
+        }
+
+        @Override
+        public int getItemCount() {
+            return items.size();
+        }
+
+        @Override
+        public boolean isEnabled(RecyclerView.ViewHolder holder) {
+            return holder.getItemViewType() == VIEW_TYPE_CHECK || holder.getItemViewType() == VIEW_TYPE_SETTINGS;
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            if (position < 0 || position >= items.size()) return 0;
+            return items.get(position).viewType;
+        }
+    }
+
+    @Nullable
+    @Override
+    protected RecyclerListView getListViewForSimpleGlass() {
+        return listView;
+    }
+
+    @Override
+    public boolean isSupportEdgeToEdge() {
+        return true;
+    }
+}

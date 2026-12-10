@@ -2148,7 +2148,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                 AndroidUtilities.cancelRunOnUIThread(pendingTapRunnable);
                 pendingTapRunnable = null;
             }
-            if (peerView.currentStory.isVideo()) {
+            if (peerView.currentStory.isVideo() && org.telegram.messenger.OtherFeatures.isStoriesTouch()) {
                 manuallyPaused = !manuallyPaused;
                 if (!manuallyPaused && peerView.playerSharedScope != null && peerView.playerSharedScope.player != null) {
                     final long dur = peerView.playerSharedScope.player.getDuration();
@@ -2171,6 +2171,9 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             pendingTapRunnable = null;
             lastTapTime = 0;
             if (isClosed) {
+                return;
+            }
+            if (!org.telegram.messenger.OtherFeatures.isStoriesTouch()) {
                 return;
             }
             tapPeer.setUiHidden(!tapPeer.isUiHidden());

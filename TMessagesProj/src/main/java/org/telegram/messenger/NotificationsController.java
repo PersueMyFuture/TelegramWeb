@@ -4188,6 +4188,10 @@ public class NotificationsController extends BaseController implements Notificat
             dismissNotification();
             return;
         }
+        if (OtherFeatures.isDndActive() && OtherFeatures.getDndMode() == OtherFeatures.MODE_DEFER) {
+            OtherFeatures.countDeferredPush();
+            return;
+        }
         try {
             getConnectionsManager().resumeNetworkMaybe();
 
@@ -4924,6 +4928,9 @@ public class NotificationsController extends BaseController implements Notificat
         notificationBuilder.setOnlyAlertOnce(isSilent);
         Notification mainNotification = notificationBuilder.build();
         if (Build.VERSION.SDK_INT <= 19) {
+            if (OtherFeatures.isDndActive()) {
+                mainNotification.setSilent(true);
+            }
             notificationManager.notify(notificationId, mainNotification);
             if (BuildVars.LOGS_ENABLED) {
                 FileLog.d("show summary notification by SDK check");
@@ -4990,6 +4997,9 @@ public class NotificationsController extends BaseController implements Notificat
                     FileLog.w("show dialog notification with id " + id + " " + dialogId +  " user=" + user + " chat=" + chat);
                 }
                 try {
+                    if (OtherFeatures.isDndActive()) {
+                        notification.setSilent(true);
+                    }
                     notificationManager.notify(id, notification.build());
                 } catch (SecurityException e) {
                     FileLog.e(e);

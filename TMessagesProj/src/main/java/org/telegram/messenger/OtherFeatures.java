@@ -1,0 +1,184 @@
+package org.telegram.messenger;
+
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+
+import org.telegram.ui.LaunchActivity;
+
+import java.util.Calendar;
+
+// Extra toggles exposed in "其他功能" settings page: DND schedule, transfer speed display, stories touch.
+public class OtherFeatures {
+
+    public static final int MODE_SILENT = 0;
+    public static final int MODE_DEFER = 1;
+
+    public static final String KEY_DND_ENABLED = "other_dnd_enabled";
+    public static final String KEY_DND_START = "other_dnd_start";
+    public static final String KEY_DND_END = "other_dnd_end";
+    public static final String KEY_DND_MODE = "other_dnd_mode";
+    public static final String KEY_DND_PENDING = "other_dnd_pending";
+    public static final String KEY_SHOW_SPEED = "other_show_speed";
+    public static final String KEY_STORIES_TOUCH = "other_stories_touch";
+
+    private static final String DND_SUMMARY_CHANNEL = "other_dnd_summary";
+    private static final int DND_SUMMARY_ID = 0x6f6e;
+
+    private static Handler handler;
+    private static boolean started;
+
+    public static SharedPreferences prefs() {
+        return MessagesController.getGlobalMainSettings();
+    }
+
+    public static boolean isDndEnabled() {
+        return prefs().getBoolean(KEY_DND_ENABLED, false);
+    }
+
+    public static void setDndEnabled(boolean value) {
+        prefs().edit().putBoolean(KEY_DND_ENABLED, value).apply();
+    }
+
+    public static int getDndStart() {
+        return prefs().getInt(KEY_DND_START, 23 * 60);
+    }
+
+    public static void setDndStart(int minutes) {
+        prefs().edit().putInt(KEY_DND_START, minutes).apply();
+    }
+
+    public static int getDndEnd() {
+        return prefs().getInt(KEY_DND_END, 7 * 60);
+    }
+
+    public static void setDndEnd(int minutes) {
+        prefs().edit().putInt(KEY_DND_END, minutes).apply();
+    }
+
+    public static int getDndMode() {
+        return prefs().getInt(KEY_DND_MODE, MODE_SILENT);
+    }
+
+    public static void setDndMode(int mode) {
+        prefs().edit().putInt(KEY_DND_MODE, mode).apply();
+    }
+
+    public static int getPendingCount() {
+        return prefs().getInt(KEY_DND_PENDING, 0);
+    }
+
+    public static void setPendingCount(int count) {
+        prefs().edit().putInt(KEY_DND_PENDING, count).apply();
+    }
+
+    public static int currentMinuteOfDay() {
+        Calendar c = Calendar.getInstance();
+        return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
+    }
+
+    public static boolean isDndActive() {
+        return isActive(currentMinuteOfDay());
+    }
+
+    public static boolean isActive(int minute) {
+        if (!isDndEnabled()) {
+            return false;
+        }
+        int start = getDndStart();
+        int end = getDndEnd();
+        if (start == end) {
+            return false;
+        }
+        if (start < end) {
+            return minute >= start && minute < end;
+        }
+        return minute >= start || minute < end;
+    }
+
+    public static boolean isShowSpeed() {
+        return prefs().getBoolean(KEY_SHOW_SPEED, true);
+    }
+
+    public static void setShowSpeed(boolean value) {
+        prefs().edit().putBoolean(KEY_SHOW_SPEED, value).apply();
+    }
+
+    public static boolean isStoriesTouch() {
+        return prefs().getBoolean(KEY_STORIES_TOUCH, true);
+    }
+
+    public static void setStoriesTouch(boolean value) {
+        prefs().edit().putBoolean(KEY_STORIES_TOUCH, value).apply();
+    }
+
+    public static void countDeferredPush() {
+        setPendingCount(Math.min(999, getPendingCount() + 1));
+    }
+
+    public static void init(Context context) {
+        if (started) {
+            return;
+        }
+        started = true;
+        handler = new Handler(Looper.getMainLooper());
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    tick();
+                } catch (Throwable ignore) {
+                }
+                handler.postDelayed(this, 60_000);
+            }
+        }, 10_000);
+    }
+
+    private static void tick() {
+        if (!isDndEnabled() || isDndActive()) {
+            return;
+        }
+        int pending = getPendingCount();
+        if (pending <= 0) {
+            return;
+        }
+        setPendingCount(0);
+        postSummary(pending);
+    }
+
+    private static void postSummary(int count) {
+        try {
+            Context context = ApplicationLoader.applicationContext;
+            if (context == null) {
+                return;
+            }
+            NotificationManagerCompat manager = NotificationManagerCompat.from(context);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null && nm.getNotificationChannel(DND_SUMMARY_CHANNEL) == null) {
+                    NotificationChannel channel = new NotificationChannel(DND_SUMMARY_CHANNEL, "免打扰汇总", NotificationManager.IMPORTANCE_DEFAULT);
+                    nm.createNotificationChannel(channel);
+                }
+            }
+            Intent intent = new Intent(context, LaunchActivity.class);
+            PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, DND_SUMMARY_CHANNEL)
+                    .setSmallIcon(R.drawable.notification)
+                    .setContentTitle("免打扰时段已结束")
+                    .setContentText("期间收到 " + count + " 条新消息")
+                    .setAutoCancel(true)
+                    .setContentIntent(pendingIntent);
+            manager.notify(DND_SUMMARY_ID, builder.build());
+        } catch (Throwable ignore) {
+        }
+    }
+}

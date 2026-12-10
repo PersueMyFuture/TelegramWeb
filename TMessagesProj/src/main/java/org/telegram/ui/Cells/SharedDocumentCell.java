@@ -9,6 +9,7 @@
 package org.telegram.ui.Cells;
 
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.TransferSpeed;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.PorterDuff;
@@ -511,6 +512,10 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable, 
             fileSize = AndroidUtilities.formatFileSize(message.getDocument().size);
         } else {
             fileSize = String.format(Locale.ENGLISH, "%s / %s", AndroidUtilities.formatFileSize(downloadedSize), AndroidUtilities.formatFileSize(message.getDocument().size));
+            final String transferredSpeed = TransferSpeed.format(message.getDialogId(), message.getId(), downloadedSize);
+            if (transferredSpeed != null) {
+                fileSize = fileSize + " \u00b7 " + transferredSpeed;
+            }
         }
         if (viewType == VIEW_TYPE_GLOBAL_SEARCH) {
             CharSequence fromName = FilteredSearchView.createFromInfoString(message, true, 2, dateTextView.getPaint());
