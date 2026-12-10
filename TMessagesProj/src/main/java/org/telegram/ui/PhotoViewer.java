@@ -2152,6 +2152,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     private final static int gallery_menu_chromecast = 24;
     private final static int gallery_menu_create_sticker = 25;
     private final static int gallery_menu_live_captions = 126;
+    private final static int gallery_menu_lock_orientation = 127;
+
+    private ActionBarMenuSubItem lockOrientationItem;
+    private static boolean orientationLocked;
 
     // Live captions of the video being watched (VideoPlayerCaptions): their item in the player's menu, as in calls
     private org.telegram.ui.Components.VideoPlayerCaptions playerCaptions;
@@ -5638,6 +5642,17 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                         }
                     };
                     masksAlert.show();
+                } else if (id == gallery_menu_lock_orientation) {
+                    orientationLocked = !orientationLocked;
+                    if (parentActivity != null) {
+                        parentActivity.setRequestedOrientation(orientationLocked ? ActivityInfo.SCREEN_ORIENTATION_LOCKED : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                    }
+                    if (lockOrientationItem != null) {
+                        lockOrientationItem.setText(orientationLocked ? "解锁屏幕方向" : "锁定屏幕方向");
+                    }
+                    if (parentActivity != null) {
+                        BulletinFactory.of(parentActivity, null).createSimpleBulletin(R.raw.contact_check, orientationLocked ? "已锁定屏幕方向" : "已恢复自动旋转").show();
+                    }
                 } else if (id == gallery_menu_pip) {
                     if (!menuItem.isSubItemVisible(gallery_menu_pip)) {
                         return;
@@ -5991,6 +6006,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         galleryGap.setColor(0xff181818);
         menuItem.addSubItem(gallery_menu_openin, R.drawable.msg_openin, getString(R.string.OpenInExternalApp)).setColors(0xfffafafa, 0xfffafafa);
         pipItem = menuItem.addSubItem(gallery_menu_pip, R.drawable.menu_video_pip, getString(R.string.PipMinimize)).setColors(0xfffafafa, 0xfffafafa);
+        lockOrientationItem = menuItem.addSubItem(gallery_menu_lock_orientation, R.drawable.msg_settings, orientationLocked ? "解锁屏幕方向" : "锁定屏幕方向");
+        lockOrientationItem.setColors(0xfffafafa, 0xfffafafa);
         // Live Captions, with the speech settings behind a gear on its right (as in a call's menu); shown once the
         // video's language is known to have a model
         liveCaptionsDrawable = new org.telegram.ui.Components.voip.LiveCaptionsDrawable(false);
@@ -18205,6 +18222,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     }
 
     public void closePhoto(boolean animated, boolean fromEditMode) {
+        if (orientationLocked) {
+            orientationLocked = false;
+            if (parentActivity != null) {
+                parentActivity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+            }
+        }
         if (stickerMakerView != null) {
             stickerMakerView.isThanosInProgress = false;
             if (cutOutBtn.isCancelState()) {
