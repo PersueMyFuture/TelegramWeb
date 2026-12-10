@@ -1712,6 +1712,7 @@ public class ChatActivity extends BaseFragment implements
 
 
     private final static int view_as_topics = 59;
+    private final static int dnd_whitelist = 261;
 
     private final static int search = 40;
 
@@ -3835,6 +3836,10 @@ public class ChatActivity extends BaseFragment implements
                             finishFragment();
                         }
                     }
+                } else if (id == dnd_whitelist) {
+                    final boolean whitelisted = !org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id);
+                    org.telegram.messenger.OtherFeatures.setDndWhitelisted(dialog_id, whitelisted);
+                    BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.raw.contact_check, whitelisted ? "已加入免打扰白名单" : "已移出免打扰白名单").show();
                 } else if (id == view_as_topics) {
                     if (getUserConfig().getClientUserId() == dialog_id) {
                         getMessagesController().setSavedViewAs(true);
@@ -4516,6 +4521,7 @@ public class ChatActivity extends BaseFragment implements
                 viewAsTopics = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.TopicViewAsTopics));
             }
             headerItem.lazilyAddSubItem(save_chat_wallpaper, R.drawable.msg_gallery, LocaleController.getString(R.string.SaveWallpaperToGallery));
+            headerItem.lazilyAddSubItem(dnd_whitelist, R.drawable.msg_mute, org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id) ? "移出免打扰白名单" : "加入免打扰白名单");
             if (themeDelegate.isThemeChangeAvailable(true)) {
                 headerItem.lazilyAddSubItem(change_colors, R.drawable.msg_background, LocaleController.getString(R.string.SetWallpapers));
             }

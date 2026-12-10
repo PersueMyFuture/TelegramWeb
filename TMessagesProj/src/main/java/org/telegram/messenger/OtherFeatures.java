@@ -32,6 +32,7 @@ public class OtherFeatures {
     public static final String KEY_SHOW_SPEED = "other_show_speed";
     public static final String KEY_STORIES_TOUCH = "other_stories_touch";
     public static final String KEY_REMINDERS = "other_reminders";
+    public static final String KEY_DND_WHITELIST = "other_dnd_whitelist";
 
     private static final String DND_SUMMARY_CHANNEL = "other_dnd_summary";
     private static final int DND_SUMMARY_ID = 0x6f6e;
@@ -121,6 +122,56 @@ public class OtherFeatures {
             return minute >= start && minute < end;
         }
         return minute >= start || minute < end;
+    }
+
+    public static boolean isDndWhitelisted(long dialogId) {
+        String list = prefs().getString(KEY_DND_WHITELIST, "");
+        if (list.isEmpty()) {
+            return false;
+        }
+        for (String part : list.split(",")) {
+            try {
+                if (Long.parseLong(part) == dialogId) {
+                    return true;
+                }
+            } catch (NumberFormatException ignore) {
+            }
+        }
+        return false;
+    }
+
+    public static void setDndWhitelisted(long dialogId, boolean whitelisted) {
+        StringBuilder sb = new StringBuilder();
+        String list = prefs().getString(KEY_DND_WHITELIST, "");
+        if (!list.isEmpty()) {
+            for (String part : list.split(",")) {
+                try {
+                    long id = Long.parseLong(part);
+                    if (id != dialogId) {
+                        if (sb.length() > 0) sb.append(',');
+                        sb.append(id);
+                    }
+                } catch (NumberFormatException ignore) {
+                }
+            }
+        }
+        if (whitelisted) {
+            if (sb.length() > 0) sb.append(',');
+            sb.append(dialogId);
+        }
+        prefs().edit().putString(KEY_DND_WHITELIST, sb.toString()).apply();
+    }
+
+    public static int getDndWhitelistCount() {
+        String list = prefs().getString(KEY_DND_WHITELIST, "");
+        if (list.isEmpty()) {
+            return 0;
+        }
+        return list.split(",").length;
+    }
+
+    public static void clearDndWhitelist() {
+        prefs().edit().remove(KEY_DND_WHITELIST).apply();
     }
 
     public static boolean isRemindersEnabled() {

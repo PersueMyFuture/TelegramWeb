@@ -4183,12 +4183,22 @@ public class NotificationsController extends BaseController implements Notificat
         return channelId;
     }
 
+    private boolean isAnyPushWhitelisted() {
+        for (int i = 0; i < pushMessages.size(); i++) {
+            MessageObject messageObject = pushMessages.get(i);
+            if (OtherFeatures.isDndWhitelisted(messageObject.getDialogId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void showOrUpdateNotification(boolean notifyAboutLast) {
         if (!getUserConfig().isClientActivated() || pushMessages.isEmpty() && storyPushMessages.isEmpty() || !SharedConfig.showNotificationsForAllAccounts && currentAccount != UserConfig.selectedAccount) {
             dismissNotification();
             return;
         }
-        if (OtherFeatures.isDndActiveNow() && OtherFeatures.getDndMode() == OtherFeatures.MODE_DEFER) {
+        if (OtherFeatures.isDndActiveNow() && OtherFeatures.getDndMode() == OtherFeatures.MODE_DEFER && !isAnyPushWhitelisted()) {
             OtherFeatures.countDeferredPush();
             return;
         }
@@ -4994,7 +5004,7 @@ public class NotificationsController extends BaseController implements Notificat
                     FileLog.w("show dialog notification with id " + id + " " + dialogId +  " user=" + user + " chat=" + chat);
                 }
                 try {
-                    if (OtherFeatures.isDndActiveNow()) {
+                    if (OtherFeatures.isDndActiveNow() && !OtherFeatures.isDndWhitelisted(dialogId)) {
                         notification.setSilent(true);
                     }
                     notificationManager.notify(id, notification.build());

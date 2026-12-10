@@ -53,6 +53,8 @@ public class OtherFeaturesActivity extends BaseFragment {
     private static final int ID_STORIES = 7;
     private static final int ID_MANUAL = 8;
     private static final int ID_REMIND = 9;
+    private static final int ID_WHITELIST = 10;
+    private static final int ID_WHITELIST_HEADER = 11;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -166,6 +168,8 @@ public class OtherFeaturesActivity extends BaseFragment {
         items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "时段内通知照常出现，但没有声音和震动。"));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MODE_DEFER, "延迟推送"));
         items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "时段内不推送通知，免打扰结束后汇总为一条通知。"));
+        items.add(new ItemInner(VIEW_TYPE_SETTINGS, ID_WHITELIST, "免打扰白名单", OtherFeatures.getDndWhitelistCount() + " 个聊天"));
+        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "在聊天右上角菜单里可「加入免打扰白名单」，白名单聊天在免打扰期间照常通知。"));
         items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "消息"));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_REMIND, "消息定时提醒"));
         items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "开启后，长按聊天中的消息可在菜单里设置「定时提醒」，到点弹出通知，点击通知跳转到该消息。"));
