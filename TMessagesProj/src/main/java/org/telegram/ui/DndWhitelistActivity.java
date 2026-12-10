@@ -83,6 +83,23 @@ public class DndWhitelistActivity extends BaseFragment {
             presentFragment(chatActivity);
         });
 
+        listView.setOnItemLongClickListener((view, position) -> {
+            long dialogId = adapter.getId(position);
+            if (dialogId == 0) {
+                return false;
+            }
+            AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+            builder.setTitle("移出免打扰白名单");
+            builder.setMessage("将「" + getDialogTitle(dialogId) + "」移出免打扰白名单？移出后该聊天在免打扰时段内不再特殊通知。");
+            builder.setPositiveButton("移出", (dialog, which) -> {
+                OtherFeatures.setDndWhitelisted(dialogId, false);
+                loadIds();
+            });
+            builder.setNegativeButton("取消", null);
+            showDialog(builder.create());
+            return true;
+        });
+
         loadIds();
         return fragmentView;
     }
