@@ -52,6 +52,7 @@ public class OtherFeaturesActivity extends BaseFragment {
     private static final int ID_SPEED = 6;
     private static final int ID_STORIES = 7;
     private static final int ID_MANUAL = 8;
+    private static final int ID_REMIND = 9;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -120,6 +121,9 @@ public class OtherFeaturesActivity extends BaseFragment {
             } else if (item.id == ID_STORIES) {
                 OtherFeatures.setStoriesTouch(!OtherFeatures.isStoriesTouch());
                 ((TextCheckCell) view).setChecked(OtherFeatures.isStoriesTouch());
+            } else if (item.id == ID_REMIND) {
+                OtherFeatures.setRemindersEnabled(!OtherFeatures.isRemindersEnabled());
+                ((TextCheckCell) view).setChecked(OtherFeatures.isRemindersEnabled());
             } else if (item.id == ID_START) {
                 showTimePicker(true, (TextSettingsCell) view);
             } else if (item.id == ID_END) {
@@ -153,17 +157,23 @@ public class OtherFeaturesActivity extends BaseFragment {
         items.clear();
         items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "免打扰"));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_DND, "免打扰时段"));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MANUAL, "手动开关免打扰（无视时段）"));
+        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "在设定时段内自动进入免打扰，按手机本地时间生效，跨天（如 23:00–07:00）自动处理。"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MANUAL, "手动免打扰"));
+        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "开启后立即进入免打扰，不受时段限制。"));
         items.add(new ItemInner(VIEW_TYPE_SETTINGS, ID_START, "开始时间", formatMinutes(OtherFeatures.getDndStart())));
         items.add(new ItemInner(VIEW_TYPE_SETTINGS, ID_END, "结束时间", formatMinutes(OtherFeatures.getDndEnd())));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MODE_SILENT, "静默通知（时段内无声音无震动）"));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MODE_DEFER, "延迟推送（时段结束后汇总通知）"));
-        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "免打扰时段按手机本地时间生效，跨天（如 23:00–07:00）自动处理。"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MODE_SILENT, "静默通知"));
+        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "时段内通知照常出现，但没有声音和震动。"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MODE_DEFER, "延迟推送"));
+        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "时段内不推送通知，免打扰结束后汇总为一条通知。"));
+        items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "消息"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_REMIND, "消息定时提醒"));
+        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "开启后，长按聊天中的消息可在菜单里设置「定时提醒」，到点弹出通知，点击通知跳转到该消息。"));
         items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "显示"));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_SPEED, "显示传输速度（气泡 / 下载列表 / 播放器）"));
-        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "在文件气泡、下载列表和视频播放器日期旁显示当前下载/上传速度。"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_SPEED, "传输速度显示"));
+        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "在文件气泡、下载列表和视频播放器日期旁显示当前上传/下载速度。"));
         items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "Stories"));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_STORIES, "Stories 触控增强（双指缩放保持 / 单击暂停）"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_STORIES, "Stories 触控增强"));
         items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, null));
         if (adapter != null) {
             adapter.notifyDataSetChanged();
@@ -246,6 +256,8 @@ public class OtherFeaturesActivity extends BaseFragment {
                     checked = OtherFeatures.isShowSpeed();
                 } else if (item.id == ID_STORIES) {
                     checked = OtherFeatures.isStoriesTouch();
+                } else if (item.id == ID_REMIND) {
+                    checked = OtherFeatures.isRemindersEnabled();
                 } else {
                     return;
                 }

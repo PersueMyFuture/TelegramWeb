@@ -47953,7 +47953,7 @@ public class ChatActivity extends BaseFragment implements
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
         }
-        if (!isEphemeral && message.getId() > 0 && chatMode != MODE_SCHEDULED && message.getDialogId() == dialog_id) {
+        if (!isEphemeral && message.getId() > 0 && chatMode != MODE_SCHEDULED && message.getDialogId() == dialog_id && org.telegram.messenger.OtherFeatures.isRemindersEnabled()) {
             items.add("定时提醒");
             options.add(OPTION_REMIND);
             icons.add(R.drawable.msg_calendar);

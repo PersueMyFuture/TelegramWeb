@@ -40,7 +40,7 @@ jobs:
             variant: standalone
             task: assembleAfatStandalone
             suffix: ".beta"
-            file_suffix: "-PcLogin"
+            file_suffix: "-DEBUG"
 
     env:
       ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
@@ -328,7 +328,7 @@ jobs:
             echo "| --- | --- | --- |"
             echo "| \`Telegram-${VERSION_NAME}-arm64.apk\` | \`org.telegram.messenger\` | 原版 release 包：无混淆，支持 FCM 消息推送 |"
             echo "| \`Telegram-${VERSION_NAME}-arm64-web.apk\` | \`org.telegram.messenger.web\` | Telegram Web（standalone 构建） |"
-            echo "| \`Telegram-${VERSION_NAME}-arm64-PcLogin-unsigned.apk\` | \`org.telegram.messenger.beta\` | Telegram Web（standalone 构建）+ 使用官方 Pc 端登录 api，可绕过官方付费短信登录限制，验证码发送到其他已登录的 app；其余功能与 web 包相同；**未签名**，需自行 `apksigner sign` |"
+            echo "| \`Telegram-${VERSION_NAME}-arm64-DEBUG-unsigned.apk\` | \`org.telegram.messenger.beta\` | Telegram Web（standalone 构建）+ 使用官方 Pc 端登录 api，可绕过官方付费短信登录限制，验证码发送到其他已登录的 app；其余功能与 web 包相同；**未签名**，需自行 `apksigner sign` |"
             echo ""
             echo ""
             echo "<details>"

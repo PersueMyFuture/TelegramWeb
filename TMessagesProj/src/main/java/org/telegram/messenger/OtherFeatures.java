@@ -31,6 +31,7 @@ public class OtherFeatures {
     public static final String KEY_DND_PENDING = "other_dnd_pending";
     public static final String KEY_SHOW_SPEED = "other_show_speed";
     public static final String KEY_STORIES_TOUCH = "other_stories_touch";
+    public static final String KEY_REMINDERS = "other_reminders";
 
     private static final String DND_SUMMARY_CHANNEL = "other_dnd_summary";
     private static final int DND_SUMMARY_ID = 0x6f6e;
@@ -120,6 +121,14 @@ public class OtherFeatures {
             return minute >= start && minute < end;
         }
         return minute >= start || minute < end;
+    }
+
+    public static boolean isRemindersEnabled() {
+        return prefs().getBoolean(KEY_REMINDERS, true);
+    }
+
+    public static void setRemindersEnabled(boolean value) {
+        prefs().edit().putBoolean(KEY_REMINDERS, value).apply();
     }
 
     public static boolean isShowSpeed() {
