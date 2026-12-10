@@ -47802,6 +47802,11 @@ public class ChatActivity extends BaseFragment implements
                         icons.add(R.drawable.msg_cancel);
                     }
                 }
+                if (!isEphemeral && selectedObject != null && selectedObject.getId() > 0 && chatMode != MODE_SCHEDULED && selectedObject.getDialogId() == dialog_id && org.telegram.messenger.OtherFeatures.isRemindersEnabled()) {
+                    items.add("定时提醒");
+                    options.add(OPTION_REMIND);
+                    icons.add(R.drawable.msg_calendar);
+                }
                 if (selectedObject != null && !selectedObject.isEphemeral() && selectedObject.contentType == 0 && ((!TextUtils.isEmpty(selectedObject.getMessageTextToTranslate(selectedObjectGroup, null)) && !selectedObject.isAnimatedEmoji() && !selectedObject.isDice()) || (selectedObject.type == MessageObject.TYPE_ARTICLE && selectedObject.messageOwner != null && selectedObject.messageOwner.rich_message != null && !selectedObject.translated))) {
                     items.add(LocaleController.getString(R.string.TranslateMessage));
                     options.add(OPTION_TRANSLATE);
@@ -47958,11 +47963,6 @@ public class ChatActivity extends BaseFragment implements
             items.add(getString(R.string.WelcomeMessageRevert));
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
-        }
-        if (!isEphemeral && message.getId() > 0 && chatMode != MODE_SCHEDULED && message.getDialogId() == dialog_id && org.telegram.messenger.OtherFeatures.isRemindersEnabled()) {
-            items.add("定时提醒");
-            options.add(OPTION_REMIND);
-            icons.add(R.drawable.msg_calendar);
         }
     }
 
