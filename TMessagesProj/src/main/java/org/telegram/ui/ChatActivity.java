@@ -7987,7 +7987,7 @@ public class ChatActivity extends BaseFragment implements
             }
         });
         contentView.addView(dndWhitelistBanner, LayoutHelper.createFrameMarginPx(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, android.view.Gravity.TOP | android.view.Gravity.FILL_HORIZONTAL, dp(8), 0, dp(8), 0));
-        actionBar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+        actionBar.addOnLayoutChangeListener((v, l2, t2, r2, b2, ol2, ot2, or2, ob2) -> {
             if (dndWhitelistBanner != null) {
                 dndWhitelistBanner.setTranslationY(actionBar.getHeight() + dp(6));
             }

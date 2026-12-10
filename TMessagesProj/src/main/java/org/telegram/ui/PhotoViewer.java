@@ -5650,8 +5650,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     if (lockOrientationItem != null) {
                         lockOrientationItem.setText(orientationLocked ? "解锁屏幕方向" : "锁定屏幕方向");
                     }
-                    if (parentActivity != null) {
-                        BulletinFactory.of(parentActivity, null).createSimpleBulletin(R.raw.contact_check, orientationLocked ? "已锁定屏幕方向" : "已恢复自动旋转").show();
+                    if (containerView != null) {
+                        BulletinFactory.of(containerView, resourcesProvider).createSimpleBulletin(R.raw.contact_check, orientationLocked ? "已锁定屏幕方向" : "已恢复自动旋转").show();
                     }
                 } else if (id == gallery_menu_pip) {
                     if (!menuItem.isSubItemVisible(gallery_menu_pip)) {
