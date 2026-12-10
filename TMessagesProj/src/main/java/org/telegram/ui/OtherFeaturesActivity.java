@@ -124,6 +124,8 @@ public class OtherFeaturesActivity extends BaseFragment {
             } else if (item.id == ID_STORIES) {
                 OtherFeatures.setStoriesTouch(!OtherFeatures.isStoriesTouch());
                 ((TextCheckCell) view).setChecked(OtherFeatures.isStoriesTouch());
+            } else if (item.id == ID_WHITELIST) {
+                presentFragment(new DndWhitelistActivity());
             } else if (item.id == ID_REMIND) {
                 OtherFeatures.setRemindersEnabled(!OtherFeatures.isRemindersEnabled());
                 ((TextCheckCell) view).setChecked(OtherFeatures.isRemindersEnabled());

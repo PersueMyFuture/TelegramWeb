@@ -7986,12 +7986,10 @@ public class ChatActivity extends BaseFragment implements
                 BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.raw.contact_check, "已移出免打扰白名单").show();
             }
         });
-        contentView.addView(dndWhitelistBanner, LayoutHelper.createFrameMarginPx(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, android.view.Gravity.TOP | android.view.Gravity.FILL_HORIZONTAL, dp(8), 0, dp(8), 0));
-        actionBar.addOnLayoutChangeListener((v, l2, t2, r2, b2, ol2, ot2, or2, ob2) -> {
-            if (dndWhitelistBanner != null) {
-                dndWhitelistBanner.setTranslationY(actionBar.getHeight() + dp(6));
-            }
-        });
+        contentView.addView(dndWhitelistBanner, LayoutHelper.createFrameMarginPx(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, android.view.Gravity.BOTTOM | android.view.Gravity.FILL_HORIZONTAL, dp(8), 0, dp(8), dp(10)));
+        if (chatActivityEnterView != null) {
+            chatActivityEnterView.addOnLayoutChangeListener((v, l2, t2, r2, b2, ol2, ot2, or2, ob2) -> positionDndWhitelistBanner());
+        }
 
         overlayView = new View(context);
         overlayView.setOnTouchListener((v, event) -> {
@@ -47988,6 +47986,13 @@ public class ChatActivity extends BaseFragment implements
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
         }
+    }
+
+    private void positionDndWhitelistBanner() {
+        if (dndWhitelistBanner == null) {
+            return;
+        }
+        dndWhitelistBanner.setTranslationY(-(chatActivityEnterView.getHeight() + dp(10)));
     }
 
     private void updateDndWhitelistBanner() {

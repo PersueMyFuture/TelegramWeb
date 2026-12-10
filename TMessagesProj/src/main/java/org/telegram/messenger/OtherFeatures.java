@@ -162,6 +162,21 @@ public class OtherFeatures {
         prefs().edit().putString(KEY_DND_WHITELIST, sb.toString()).apply();
     }
 
+    public static java.util.ArrayList<Long> getDndWhitelistIds() {
+        java.util.ArrayList<Long> result = new java.util.ArrayList<>();
+        String list = prefs().getString(KEY_DND_WHITELIST, "");
+        if (list.isEmpty()) {
+            return result;
+        }
+        for (String part : list.split(",")) {
+            try {
+                result.add(Long.parseLong(part));
+            } catch (Exception ignore) {
+            }
+        }
+        return result;
+    }
+
     public static int getDndWhitelistCount() {
         String list = prefs().getString(KEY_DND_WHITELIST, "");
         if (list.isEmpty()) {
