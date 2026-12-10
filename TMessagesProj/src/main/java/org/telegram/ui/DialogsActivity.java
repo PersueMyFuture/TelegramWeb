@@ -9263,7 +9263,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final boolean dndVisible = org.telegram.messenger.OtherFeatures.isDndActiveNow();
         filterTabsView.setUnreadOnlyBannerVisible(unreadOnlyVisible || dndVisible, animated && filterTabsView.getVisibility() == View.VISIBLE);
         if (dndVisible) {
-            filterTabsView.setBannerContent("已打开免打扰模式", org.telegram.messenger.OtherFeatures.getDndMode() == org.telegram.messenger.OtherFeatures.MODE_DEFER ? "延迟推送 \u00b7 免打扰结束后汇总通知" : "静默通知 \u00b7 时段内无提示音与震动");
+            filterTabsView.setBannerContent(
+                    org.telegram.messenger.OtherFeatures.isDndManual() ? "已打开手动免打扰" : "已进入免打扰时段",
+                    org.telegram.messenger.OtherFeatures.getDndMode() == org.telegram.messenger.OtherFeatures.MODE_DEFER ? "延迟推送 \u00b7 免打扰结束后汇总通知" : "静默通知 \u00b7 时段内无提示音与震动");
         } else {
             filterTabsView.resetBannerContent();
         }
