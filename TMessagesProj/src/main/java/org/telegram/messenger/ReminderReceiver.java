@@ -1,11 +1,14 @@
 package org.telegram.messenger;
 
 import android.app.NotificationChannel;
+import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
 import android.os.Build;
 
 import androidx.core.app.NotificationCompat;
@@ -15,7 +18,7 @@ import org.telegram.ui.LaunchActivity;
 
 public class ReminderReceiver extends BroadcastReceiver {
 
-    static final String CHANNEL_ID = "reminders";
+    static final String CHANNEL_ID = "reminders_v2";
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -35,6 +38,11 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT >= 26) {
             final NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "定时提醒", NotificationManager.IMPORTANCE_HIGH);
             channel.setDescription("消息定时提醒");
+            channel.enableLights(true);
+            channel.enableVibration(true);
+            channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            channel.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                    new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build());
             notificationManager.createNotificationChannel(channel);
         }
 
@@ -57,7 +65,13 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setContentText(text == null || text.isEmpty() ? "点击查看消息" : text)
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent)
-                .setPriority(NotificationCompat.PRIORITY_HIGH);
+                .setWhen(System.currentTimeMillis())
+                .setShowWhen(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setDefaults(NotificationCompat.DEFAULT_ALL)
+                .setVibrate(new long[]{0, 250, 150, 250})
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER);
 
         try {
             NotificationManagerCompat.from(context).notify(("reminder:" + dialogId + ":" + messageId).hashCode(), builder.build());
