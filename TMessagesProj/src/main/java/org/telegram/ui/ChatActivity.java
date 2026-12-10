@@ -47964,25 +47964,21 @@ public class ChatActivity extends BaseFragment implements
         if (getParentActivity() == null || message == null) {
             return;
         }
-        final java.util.Calendar calendar = java.util.Calendar.getInstance();
-        final android.app.DatePickerDialog datePicker = new android.app.DatePickerDialog(getParentActivity(), (view, year, month, dayOfMonth) -> {
-            final android.app.TimePickerDialog timePicker = new android.app.TimePickerDialog(getParentActivity(), (timeView, hourOfDay, minute) -> {
-                final java.util.Calendar target = java.util.Calendar.getInstance();
-                target.set(year, month, dayOfMonth, hourOfDay, minute, 0);
-                target.set(java.util.Calendar.MILLISECOND, 0);
-                if (target.getTimeInMillis() <= System.currentTimeMillis()) {
-                    BulletinFactory.of(this).createSimpleBulletin(R.raw.error, "请选择未来的时间").show();
-                    return;
-                }
-                final String text = message.messageText != null ? message.messageText.toString() : "";
-                org.telegram.messenger.MessageReminder.schedule(getParentActivity(), currentAccount, message.getDialogId(), message.getId(), text, target.getTimeInMillis());
-                final String formatted = String.format(java.util.Locale.US, "%02d-%02d %02d:%02d", month + 1, dayOfMonth, hourOfDay, minute);
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, "已设置定时提醒 " + formatted).show();
-            }, calendar.get(java.util.Calendar.HOUR_OF_DAY), calendar.get(java.util.Calendar.MINUTE), true);
-            timePicker.show();
-        }, calendar.get(java.util.Calendar.YEAR), calendar.get(java.util.Calendar.MONTH), calendar.get(java.util.Calendar.DAY_OF_MONTH));
-        datePicker.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
-        datePicker.show();
+        final long reminderDialogId = message.getDialogId();
+        final int reminderMessageId = message.getId();
+        final String reminderText = message.messageText != null ? message.messageText.toString() : "";
+        AlertsCreator.createScheduleDatePickerDialog(getParentActivity(), dialog_id, (notify, scheduleDate, scheduleRepeatPeriod) -> {
+            if (scheduleDate <= 0) {
+                return;
+            }
+            final long time = scheduleDate * 1000L;
+            if (time <= System.currentTimeMillis()) {
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.error, "请选择未来的时间").show();
+                return;
+            }
+            org.telegram.messenger.MessageReminder.schedule(getParentActivity(), currentAccount, reminderDialogId, reminderMessageId, reminderText, time);
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, "已设置定时提醒").show();
+        }, themeDelegate);
     }
 
     private boolean showWelcomeMessageRevertOption(MessageObject messageObject) {
