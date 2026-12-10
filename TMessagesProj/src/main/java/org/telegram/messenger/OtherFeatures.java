@@ -24,6 +24,7 @@ public class OtherFeatures {
     public static final int MODE_DEFER = 1;
 
     public static final String KEY_DND_ENABLED = "other_dnd_enabled";
+    public static final String KEY_DND_MANUAL = "other_dnd_manual";
     public static final String KEY_DND_START = "other_dnd_start";
     public static final String KEY_DND_END = "other_dnd_end";
     public static final String KEY_DND_MODE = "other_dnd_mode";
@@ -84,6 +85,22 @@ public class OtherFeatures {
     public static int currentMinuteOfDay() {
         Calendar c = Calendar.getInstance();
         return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
+    }
+
+    public static boolean isDndManual() {
+        return prefs().getBoolean(KEY_DND_MANUAL, false);
+    }
+
+    public static void setDndManual(boolean value) {
+        prefs().edit().putBoolean(KEY_DND_MANUAL, value).apply();
+    }
+
+    public static int nowMinute() {
+        return currentMinuteOfDay();
+    }
+
+    public static boolean isDndActiveNow() {
+        return isDndManual() || isDndActive();
     }
 
     public static boolean isDndActive() {
