@@ -333,6 +333,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private final WindowInsetsStateHolder windowInsetsStateHolder = new WindowInsetsStateHolder(this::checkInsets);
 
     private boolean canShowFilterTabsView;
+    private android.widget.TextView dndFallbackBanner;
     private int initialSearchType = -1;
 
     private final String ACTION_MODE_SEARCH_DIALOGS_TAG = "search_dialogs_action_mode";
@@ -5146,6 +5147,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
             });
             contentView.addView(filterTabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, 4, 0, 4, 0));
+
+            dndFallbackBanner = new android.widget.TextView(context);
+            dndFallbackBanner.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            dndFallbackBanner.setPadding(dp(14), dp(9), dp(14), dp(9));
+            dndFallbackBanner.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 13);
+            dndFallbackBanner.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+            dndFallbackBanner.setBackground(Theme.createRoundRectDrawable(dp(12), Theme.getColor(Theme.key_windowBackgroundWhite)));
+            dndFallbackBanner.setVisibility(View.GONE);
+            dndFallbackBanner.setOnClickListener(v -> presentFragment(new OtherFeaturesActivity()));
+            contentView.addView(dndFallbackBanner, LayoutHelper.createFrameMarginPx(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.FILL_HORIZONTAL, dp(8), 0, dp(8), 0));
+            contentView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or1, ob) -> positionDndFallbackBanner());
+            updateDndFallbackBanner();
         }
 
         if (fragmentSearchField != null) {
@@ -7084,6 +7097,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        updateDndFallbackBanner();
         listViewTick();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();
@@ -9247,6 +9261,40 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private int bannerSelectedType = -1;
 
+    private void positionDndFallbackBanner() {
+        if (dndFallbackBanner == null || getParentActivity() == null) {
+            return;
+        }
+        int top = dp(56);
+        if (actionBar != null) {
+            top = actionBar.getHeight();
+        }
+        dndFallbackBanner.setTranslationY(top + dp(6));
+    }
+
+    private void updateDndFallbackBanner() {
+        if (dndFallbackBanner == null) {
+            return;
+        }
+        final boolean dnd = org.telegram.messenger.OtherFeatures.isDndActiveNow();
+        final boolean tabsVisible = filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE;
+        final boolean show = dnd && !tabsVisible && initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect && !isArchive();
+        if (show) {
+            final String title;
+            if (org.telegram.messenger.OtherFeatures.isDndManual()) {
+                title = "已打开手动免打扰";
+            } else {
+                final int st = org.telegram.messenger.OtherFeatures.getDndStart();
+                final int en = org.telegram.messenger.OtherFeatures.getDndEnd();
+                title = String.format(java.util.Locale.US, "已进入免打扰时段（%02d:%02d\u2013%02d:%02d）", st / 60, st % 60, en / 60, en % 60);
+            }
+            final String sub = org.telegram.messenger.OtherFeatures.getDndMode() == org.telegram.messenger.OtherFeatures.MODE_DEFER ? "延迟推送 \u00b7 免打扰结束后汇总通知" : "静默通知 \u00b7 时段内无提示音与震动";
+            dndFallbackBanner.setText(title + "  \u00b7  " + sub);
+        }
+        dndFallbackBanner.setVisibility(show ? View.VISIBLE : View.GONE);
+        positionDndFallbackBanner();
+    }
+
     private void updateUnreadOnlyBanner(boolean animated) {
         updateUnreadOnlyBanner(-1, animated);
     }
@@ -9254,8 +9302,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     /** selectedType: the page being switched to, -1 for the current one */
     private void updateUnreadOnlyBanner(int selectedType, boolean animated) {
         if (filterTabsView == null || initialDialogsType != DIALOGS_TYPE_DEFAULT || onlySelect) {
+            updateDndFallbackBanner();
             return;
         }
+        updateDndFallbackBanner();
         bannerSelectedType = selectedType;
         final MessagesController.DialogFilter filter = getUnreadOnlyBannerFilter();
         bannerSelectedType = -1;
