@@ -43,6 +43,7 @@ public class OtherFeaturesActivity extends BaseFragment {
     private static final int VIEW_TYPE_CHECK = 1;
     private static final int VIEW_TYPE_SETTINGS = 2;
     private static final int VIEW_TYPE_SHADOW = 3;
+    private static final int VIEW_TYPE_MULTILINE = 4;
 
     private static final int ID_DND = 1;
     private static final int ID_START = 2;
@@ -158,27 +159,22 @@ public class OtherFeaturesActivity extends BaseFragment {
     private void rebuild() {
         items.clear();
         items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "免打扰"));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_DND, "免打扰时段"));
-        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "在设定时段内自动进入免打扰，按手机本地时间生效，跨天（如 23:00–07:00）自动处理。"));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MANUAL, "手动免打扰"));
-        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "开启后立即进入免打扰，不受时段限制。"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_DND, "免打扰时段", "在设定时段内自动进入免打扰，按手机本地时间生效，跨天（如 23:00–07:00）自动处理。"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MANUAL, "手动免打扰", "开启后立即进入免打扰，不受时段限制。"));
         items.add(new ItemInner(VIEW_TYPE_SETTINGS, ID_START, "开始时间", formatMinutes(OtherFeatures.getDndStart())));
         items.add(new ItemInner(VIEW_TYPE_SETTINGS, ID_END, "结束时间", formatMinutes(OtherFeatures.getDndEnd())));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MODE_SILENT, "静默通知"));
-        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "时段内通知照常出现，但没有声音和震动。"));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MODE_DEFER, "延迟推送"));
-        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "时段内不推送通知，免打扰结束后汇总为一条通知。"));
-        items.add(new ItemInner(VIEW_TYPE_SETTINGS, ID_WHITELIST, "免打扰白名单", OtherFeatures.getDndWhitelistCount() + " 个聊天"));
-        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "在聊天右上角菜单里可「加入免打扰白名单」，白名单聊天在免打扰期间照常通知。"));
-        items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "消息"));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_REMIND, "消息定时提醒"));
-        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "开启后，长按聊天中的消息可在菜单里设置「定时提醒」，到点弹出通知，点击通知跳转到该消息。"));
-        items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "显示"));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_SPEED, "传输速度显示"));
-        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, "在文件气泡、下载列表和视频播放器日期旁显示当前上传/下载速度。"));
-        items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "Stories"));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_STORIES, "Stories 触控增强"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MODE_SILENT, "静默通知", "时段内通知照常出现，但没有声音和震动。"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MODE_DEFER, "延迟推送", "时段内不推送通知，免打扰结束后汇总为一条通知。"));
+        items.add(new ItemInner(VIEW_TYPE_MULTILINE, ID_WHITELIST, "免打扰白名单", OtherFeatures.getDndWhitelistCount() + " 个聊天 · 在聊天右上角菜单里可加入或移出白名单"));
         items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, null));
+        items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "消息"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_REMIND, "消息定时提醒", "开启后，长按聊天中的消息可在菜单里设置「定时提醒」，到点弹出通知，点击通知跳转到该消息。"));
+        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, null));
+        items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "显示"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_SPEED, "传输速度显示", "在文件气泡、下载列表和视频播放器日期旁显示当前上传/下载速度。"));
+        items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, null));
+        items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "Stories"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_STORIES, "Stories 触控增强", "关闭后 Stories 不支持双指缩放、单击暂停和双击切换播放。"));
         if (adapter != null) {
             adapter.notifyDataSetChanged();
         }
@@ -216,7 +212,7 @@ public class OtherFeaturesActivity extends BaseFragment {
             View view;
             if (viewType == VIEW_TYPE_HEADER) {
                 view = new HeaderCell(getContext());
-            } else if (viewType == VIEW_TYPE_CHECK) {
+            } else if (viewType == VIEW_TYPE_CHECK || viewType == VIEW_TYPE_MULTILINE) {
                 view = new TextCheckCell(getContext());
             } else if (viewType == VIEW_TYPE_SETTINGS) {
                 view = new TextSettingsCell(getContext());
@@ -235,13 +231,11 @@ public class OtherFeaturesActivity extends BaseFragment {
                 ((HeaderCell) holder.itemView).setText(item.text);
             } else if (holder.getItemViewType() == VIEW_TYPE_SHADOW) {
                 TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
-                if (TextUtils.isEmpty(item.text)) {
-                    cell.setFixedSize(12);
-                    cell.setText(null);
-                } else {
-                    cell.setFixedSize(0);
-                    cell.setText(item.text);
-                }
+                cell.setFixedSize(12);
+                cell.setText(null);
+            } else if (holder.getItemViewType() == VIEW_TYPE_MULTILINE) {
+                TextCheckCell cell = (TextCheckCell) holder.itemView;
+                cell.setTextAndValue(item.text.toString(), item.value != null ? item.value.toString() : "", true, divider);
             } else if (holder.getItemViewType() == VIEW_TYPE_SETTINGS) {
                 TextSettingsCell cell = (TextSettingsCell) holder.itemView;
                 cell.setTextAndValue(item.text, item.value, divider);
@@ -265,7 +259,11 @@ public class OtherFeaturesActivity extends BaseFragment {
                 } else {
                     return;
                 }
-                cell.setTextAndCheck(item.text, checked, divider);
+                if (!TextUtils.isEmpty(item.value)) {
+                    cell.setTextAndValueAndCheck(item.text.toString(), item.value.toString(), checked, true, divider);
+                } else {
+                    cell.setTextAndCheck(item.text, checked, divider);
+                }
             }
         }
 
@@ -276,7 +274,7 @@ public class OtherFeaturesActivity extends BaseFragment {
 
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
-            return holder.getItemViewType() == VIEW_TYPE_CHECK || holder.getItemViewType() == VIEW_TYPE_SETTINGS;
+            return holder.getItemViewType() == VIEW_TYPE_CHECK || holder.getItemViewType() == VIEW_TYPE_MULTILINE || holder.getItemViewType() == VIEW_TYPE_SETTINGS;
         }
 
         @Override

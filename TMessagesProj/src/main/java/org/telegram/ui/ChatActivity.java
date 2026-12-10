@@ -48010,7 +48010,7 @@ public class ChatActivity extends BaseFragment implements
         final long reminderDialogId = message.getDialogId();
         final int reminderMessageId = message.getId();
         final String reminderText = message.messageText != null ? message.messageText.toString() : "";
-        AlertsCreator.createScheduleDatePickerDialog(getParentActivity(), dialog_id, (notify, scheduleDate, scheduleRepeatPeriod) -> {
+        AlertsCreator.createScheduleDatePickerDialog(getParentActivity(), "定时提醒", dialog_id, -1, 0, true, (notify, scheduleDate, scheduleRepeatPeriod) -> {
             if (scheduleDate <= 0) {
                 return;
             }
@@ -48021,7 +48021,7 @@ public class ChatActivity extends BaseFragment implements
             }
             org.telegram.messenger.MessageReminder.schedule(getParentActivity(), currentAccount, reminderDialogId, reminderMessageId, reminderText, time);
             BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, "已设置定时提醒").show();
-        }, themeDelegate);
+        }, null, new AlertsCreator.ScheduleDatePickerColors(themeDelegate), themeDelegate);
     }
 
     private boolean showWelcomeMessageRevertOption(MessageObject messageObject) {
