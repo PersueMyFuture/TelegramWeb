@@ -432,6 +432,14 @@
         </receiver>
 
         <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="org.telegram.messenger.ACTION_MESSAGE_REMIND"/>
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".CopyCodeReceiver"
             android:exported="false">
             <intent-filter>

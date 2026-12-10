@@ -1303,6 +1303,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_SEND_MONEY = 117;
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
     public final static int OPTION_GIFT_ONCHAIN_OFFER_DECLINE = 119;
+    public final static int OPTION_REMIND = 120;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -35970,6 +35971,10 @@ public class ChatActivity extends BaseFragment implements
                 preserveDim = true;
                 break;
             }
+            case OPTION_REMIND: {
+                showReminderPicker(selectedObject);
+                break;
+            }
             case OPTION_HIDE_SPONSORED_MESSAGE: {
                 hideAds();
                 break;
@@ -47948,6 +47953,36 @@ public class ChatActivity extends BaseFragment implements
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
         }
+        if (!isEphemeral && message.getId() > 0 && chatMode != MODE_SCHEDULED && message.getDialogId() == dialog_id) {
+            items.add("定时提醒");
+            options.add(OPTION_REMIND);
+            icons.add(R.drawable.msg_calendar);
+        }
+    }
+
+    private void showReminderPicker(MessageObject message) {
+        if (getParentActivity() == null || message == null) {
+            return;
+        }
+        final java.util.Calendar calendar = java.util.Calendar.getInstance();
+        final android.app.DatePickerDialog datePicker = new android.app.DatePickerDialog(getParentActivity(), (view, year, month, dayOfMonth) -> {
+            final android.app.TimePickerDialog timePicker = new android.app.TimePickerDialog(getParentActivity(), (timeView, hourOfDay, minute) -> {
+                final java.util.Calendar target = java.util.Calendar.getInstance();
+                target.set(year, month, dayOfMonth, hourOfDay, minute, 0);
+                target.set(java.util.Calendar.MILLISECOND, 0);
+                if (target.getTimeInMillis() <= System.currentTimeMillis()) {
+                    BulletinFactory.of(this).createSimpleBulletin(R.raw.error, "请选择未来的时间").show();
+                    return;
+                }
+                final String text = message.messageText != null ? message.messageText.toString() : "";
+                org.telegram.messenger.MessageReminder.schedule(getParentActivity(), currentAccount, message.getDialogId(), message.getId(), text, target.getTimeInMillis());
+                final String formatted = String.format(java.util.Locale.US, "%02d-%02d %02d:%02d", month + 1, dayOfMonth, hourOfDay, minute);
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, "已设置定时提醒 " + formatted).show();
+            }, calendar.get(java.util.Calendar.HOUR_OF_DAY), calendar.get(java.util.Calendar.MINUTE), true);
+            timePicker.show();
+        }, calendar.get(java.util.Calendar.YEAR), calendar.get(java.util.Calendar.MONTH), calendar.get(java.util.Calendar.DAY_OF_MONTH));
+        datePicker.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
+        datePicker.show();
     }
 
     private boolean showWelcomeMessageRevertOption(MessageObject messageObject) {
