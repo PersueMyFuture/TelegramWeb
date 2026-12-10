@@ -13793,10 +13793,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             final boolean proxyVisible = proxyEnabled && !TextUtils.isEmpty(proxyAddress)
                     || getMessagesController().blockedCountry && !SharedConfig.proxyList.isEmpty();
 
-            if (proxyVisible) {
-                io.addGap();
-                io.add(proxyMenuSubItem);
-            }
+            // 强制在聊天列表右上角菜单显示代理设置入口
+            io.addGap();
+            io.add(proxyMenuSubItem);
         }
 
         io.show();
