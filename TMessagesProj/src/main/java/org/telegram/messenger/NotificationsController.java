@@ -4928,9 +4928,6 @@ public class NotificationsController extends BaseController implements Notificat
         notificationBuilder.setOnlyAlertOnce(isSilent);
         Notification mainNotification = notificationBuilder.build();
         if (Build.VERSION.SDK_INT <= 19) {
-            if (OtherFeatures.isDndActive()) {
-                mainNotification.setSilent(true);
-            }
             notificationManager.notify(notificationId, mainNotification);
             if (BuildVars.LOGS_ENABLED) {
                 FileLog.d("show summary notification by SDK check");
