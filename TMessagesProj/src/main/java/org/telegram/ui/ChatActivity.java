@@ -1713,6 +1713,7 @@ public class ChatActivity extends BaseFragment implements
 
     private final static int view_as_topics = 59;
     private final static int dnd_whitelist = 261;
+    private android.widget.TextView dndWhitelistBanner;
 
     private final static int search = 40;
 
@@ -3839,6 +3840,7 @@ public class ChatActivity extends BaseFragment implements
                 } else if (id == dnd_whitelist) {
                     final boolean whitelisted = !org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id);
                     org.telegram.messenger.OtherFeatures.setDndWhitelisted(dialog_id, whitelisted);
+                    updateDndWhitelistBanner();
                     BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.raw.contact_check, whitelisted ? "已加入免打扰白名单" : "已移出免打扰白名单").show();
                 } else if (id == view_as_topics) {
                     if (getUserConfig().getClientUserId() == dialog_id) {
@@ -7969,6 +7971,27 @@ public class ChatActivity extends BaseFragment implements
         contentView.addView(topPanelLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
 
         contentView.addView(actionBar);
+
+        dndWhitelistBanner = new android.widget.TextView(context);
+        dndWhitelistBanner.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        dndWhitelistBanner.setPadding(dp(14), dp(8), dp(14), dp(8));
+        dndWhitelistBanner.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 13);
+        dndWhitelistBanner.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        dndWhitelistBanner.setBackground(Theme.createRoundRectDrawable(dp(10), Theme.getColor(Theme.key_windowBackgroundWhite)));
+        dndWhitelistBanner.setVisibility(View.GONE);
+        dndWhitelistBanner.setOnClickListener(v -> {
+            org.telegram.messenger.OtherFeatures.setDndWhitelisted(dialog_id, false);
+            updateDndWhitelistBanner();
+            if (BulletinFactory.canShowBulletin(ChatActivity.this)) {
+                BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.raw.contact_check, "已移出免打扰白名单").show();
+            }
+        });
+        contentView.addView(dndWhitelistBanner, LayoutHelper.createFrameMarginPx(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, android.view.Gravity.TOP | android.view.Gravity.FILL_HORIZONTAL, dp(8), 0, dp(8), 0));
+        actionBar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (dndWhitelistBanner != null) {
+                dndWhitelistBanner.setTranslationY(actionBar.getHeight() + dp(6));
+            }
+        });
 
         overlayView = new View(context);
         overlayView.setOnTouchListener((v, event) -> {
@@ -31354,6 +31377,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        updateDndWhitelistBanner();
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -47963,6 +47987,19 @@ public class ChatActivity extends BaseFragment implements
             items.add(getString(R.string.WelcomeMessageRevert));
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
+        }
+    }
+
+    private void updateDndWhitelistBanner() {
+        if (dndWhitelistBanner == null) {
+            return;
+        }
+        final boolean show = org.telegram.messenger.OtherFeatures.isDndActiveNow() && org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id);
+        dndWhitelistBanner.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) {
+            dndWhitelistBanner.setText(org.telegram.messenger.OtherFeatures.getDndMode() == org.telegram.messenger.OtherFeatures.MODE_DEFER
+                    ? "免打扰期间本聊天仍会通知 · 点此移出白名单"
+                    : "免打扰期间本聊天不静音 · 点此移出白名单");
         }
     }
 
