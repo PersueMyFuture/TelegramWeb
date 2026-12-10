@@ -51,6 +51,7 @@ public class OtherFeaturesActivity extends BaseFragment {
     private static final int ID_MODE_DEFER = 5;
     private static final int ID_SPEED = 6;
     private static final int ID_STORIES = 7;
+    private static final int ID_MANUAL = 8;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -99,7 +100,11 @@ public class OtherFeaturesActivity extends BaseFragment {
                 return;
             }
             ItemInner item = items.get(position);
-            if (item.id == ID_DND) {
+            if (item.id == ID_MANUAL) {
+                OtherFeatures.setDndManual(!OtherFeatures.isDndManual());
+                ((TextCheckCell) view).setChecked(OtherFeatures.isDndManual());
+                rebuild();
+            } else if (item.id == ID_DND) {
                 OtherFeatures.setDndEnabled(!OtherFeatures.isDndEnabled());
                 ((TextCheckCell) view).setChecked(OtherFeatures.isDndEnabled());
                 rebuild();
@@ -148,6 +153,7 @@ public class OtherFeaturesActivity extends BaseFragment {
         items.clear();
         items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "免打扰"));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_DND, "免打扰时段"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MANUAL, "手动开关免打扰（无视时段）"));
         items.add(new ItemInner(VIEW_TYPE_SETTINGS, ID_START, "开始时间", formatMinutes(OtherFeatures.getDndStart())));
         items.add(new ItemInner(VIEW_TYPE_SETTINGS, ID_END, "结束时间", formatMinutes(OtherFeatures.getDndEnd())));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MODE_SILENT, "静默通知（时段内无声音无震动）"));
@@ -228,7 +234,9 @@ public class OtherFeaturesActivity extends BaseFragment {
             } else if (holder.getItemViewType() == VIEW_TYPE_CHECK) {
                 TextCheckCell cell = (TextCheckCell) holder.itemView;
                 boolean checked;
-                if (item.id == ID_DND) {
+                if (item.id == ID_MANUAL) {
+                    checked = OtherFeatures.isDndManual();
+                } else if (item.id == ID_DND) {
                     checked = OtherFeatures.isDndEnabled();
                 } else if (item.id == ID_MODE_SILENT) {
                     checked = OtherFeatures.getDndMode() == OtherFeatures.MODE_SILENT;

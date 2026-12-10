@@ -1211,12 +1211,36 @@ public class FilterTabsView extends FrameLayout {
             updateColors();
         }
 
+        void setContent(String title, String subtitle) {
+            titleView.setText(title);
+            subtitleView.setText(subtitle);
+            setContentDescription(title + ", " + subtitle);
+        }
+
+        void resetContent() {
+            titleView.setText(LocaleController.getString(R.string.FilterShowAllChats));
+            subtitleView.setText(LocaleController.getString(R.string.FilterUnreadOnlyShown));
+            setContentDescription(LocaleController.getString(R.string.FilterShowAllChats) + ", " + LocaleController.getString(R.string.FilterUnreadOnlyShown));
+        }
+
         void updateColors() {
             final int textColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
             iconView.setColorFilter(new PorterDuffColorFilter(textColor, PorterDuff.Mode.SRC_IN));
             titleView.setTextColor(textColor);
             subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
             setBackground(Theme.getSelectorDrawable(Theme.getColor(Theme.key_listSelector, resourcesProvider), false));
+        }
+    }
+
+    public void setBannerContent(String title, String subtitle) {
+        if (unreadOnlyBanner != null) {
+            unreadOnlyBanner.setContent(title, subtitle);
+        }
+    }
+
+    public void resetBannerContent() {
+        if (unreadOnlyBanner != null) {
+            unreadOnlyBanner.resetContent();
         }
     }
 

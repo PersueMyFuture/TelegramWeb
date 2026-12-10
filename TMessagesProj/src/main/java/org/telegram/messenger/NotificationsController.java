@@ -4188,7 +4188,7 @@ public class NotificationsController extends BaseController implements Notificat
             dismissNotification();
             return;
         }
-        if (OtherFeatures.isDndActive() && OtherFeatures.getDndMode() == OtherFeatures.MODE_DEFER) {
+        if (OtherFeatures.isDndActiveNow() && OtherFeatures.getDndMode() == OtherFeatures.MODE_DEFER) {
             OtherFeatures.countDeferredPush();
             return;
         }
@@ -4994,7 +4994,7 @@ public class NotificationsController extends BaseController implements Notificat
                     FileLog.w("show dialog notification with id " + id + " " + dialogId +  " user=" + user + " chat=" + chat);
                 }
                 try {
-                    if (OtherFeatures.isDndActive()) {
+                    if (OtherFeatures.isDndActiveNow()) {
                         notification.setSilent(true);
                     }
                     notificationManager.notify(id, notification.build());
