@@ -3843,6 +3843,9 @@ public class ChatActivity extends BaseFragment implements
                     final boolean whitelisted = !org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id);
                     org.telegram.messenger.OtherFeatures.setDndWhitelisted(dialog_id, whitelisted);
                     updateDndWhitelistBanner();
+                    if (headerItem != null) {
+                        headerItem.setTextAndIcon(whitelisted ? "移出免打扰白名单" : "加入免打扰白名单", R.drawable.msg_mute);
+                    }
                     BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.raw.contact_check, whitelisted ? "已加入免打扰白名单" : "已移出免打扰白名单").show();
                 } else if (id == view_as_topics) {
                     if (getUserConfig().getClientUserId() == dialog_id) {
