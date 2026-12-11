@@ -476,6 +476,7 @@ public class ChatActivity extends BaseFragment implements
     private ActionBarMenuItem.Item translateItem;
     private ActionBarMenuItem searchIconItem;
     private ActionBarMenuItem reminderMenuItem;
+    private org.telegram.ui.ActionBar.ActionBarMenuSubItem dndWhitelistItem;
     private ActionBarMenu.LazyItem audioCallIconItem;
     private boolean searchItemVisible;
     private RadialProgressView progressBar;
@@ -3843,8 +3844,8 @@ public class ChatActivity extends BaseFragment implements
                     final boolean whitelisted = !org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id);
                     org.telegram.messenger.OtherFeatures.setDndWhitelisted(dialog_id, whitelisted);
                     updateDndWhitelistBanner();
-                    if (headerItem != null) {
-                        headerItem.setTextAndIcon(whitelisted ? "移出免打扰白名单" : "加入免打扰白名单", R.drawable.msg_mute);
+                    if (dndWhitelistItem != null) {
+                        dndWhitelistItem.setTextAndIcon(whitelisted ? "移出免打扰白名单" : "加入免打扰白名单", R.drawable.msg_mute);
                     }
                     BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.raw.contact_check, whitelisted ? "已加入免打扰白名单" : "已移出免打扰白名单").show();
                 } else if (id == view_as_topics) {
@@ -4539,7 +4540,7 @@ public class ChatActivity extends BaseFragment implements
                 viewAsTopics = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.TopicViewAsTopics));
             }
             headerItem.lazilyAddSubItem(save_chat_wallpaper, R.drawable.msg_gallery, LocaleController.getString(R.string.SaveWallpaperToGallery));
-            headerItem.lazilyAddSubItem(dnd_whitelist, R.drawable.msg_mute, org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id) ? "移出免打扰白名单" : "加入免打扰白名单");
+            dndWhitelistItem = headerItem.lazilyAddSubItem(dnd_whitelist, R.drawable.msg_mute, org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id) ? "移出免打扰白名单" : "加入免打扰白名单");
             if (themeDelegate.isThemeChangeAvailable(true)) {
                 headerItem.lazilyAddSubItem(change_colors, R.drawable.msg_background, LocaleController.getString(R.string.SetWallpapers));
             }
