@@ -7991,7 +7991,8 @@ public class ChatActivity extends BaseFragment implements
         contentView.addView(actionBar);
 
         dndWhitelistBanner = new android.widget.TextView(context);
-        dndWhitelistBanner.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        dndWhitelistBanner.setGravity(android.view.Gravity.CENTER);
+        dndWhitelistBanner.setTextAlignment(android.view.View.TEXT_ALIGNMENT_CENTER);
         dndWhitelistBanner.setPadding(dp(14), dp(8), dp(14), dp(8));
         dndWhitelistBanner.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 13);
         dndWhitelistBanner.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
