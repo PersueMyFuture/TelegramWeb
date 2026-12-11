@@ -183,6 +183,13 @@ jobs:
                   raise SystemExit("BuildVars.java 中 APP_ID / APP_HASH 注入失败")
               bv.write_text(src)
 
+          # 2.5) google-services.json 里没有新包名的 client，临时改写为当前包名，否则插件会因找不到 client 失败
+          if pkg == "org.telegram.messenger.debug":
+              gs = pathlib.Path("TMessagesProj/google-services.json")
+              text = gs.read_text()
+              text = text.replace("org.telegram.messenger.beta", pkg)
+              gs.write_text(text)
+
           # 3) beta 包不打签名，产物为 unsigned，便于手动 apksigner 签名
           if pkg == "org.telegram.messenger.debug":
               gradle = pathlib.Path("TMessagesProj_App/build.gradle")
