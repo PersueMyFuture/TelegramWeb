@@ -29,6 +29,7 @@ public class OtherFeatures {
     public static final String KEY_DND_END = "other_dnd_end";
     public static final String KEY_DND_MODE = "other_dnd_mode";
     public static final String KEY_DND_PENDING = "other_dnd_pending";
+    public static final String KEY_DND_PERIOD_START = "other_dnd_period_start";
     public static final String KEY_SHOW_SPEED = "other_show_speed";
     public static final String KEY_STORIES_TOUCH = "other_stories_touch";
     public static final String KEY_REMINDERS = "other_reminders";
@@ -213,7 +214,27 @@ public class OtherFeatures {
         prefs().edit().putBoolean(KEY_STORIES_TOUCH, value).apply();
     }
 
-    public static void countDeferredPush() {
+    private static int lastCountedDate;
+    private static int lastCountedId;
+
+    public static long getDndPeriodStart() {
+        return prefs().getLong(KEY_DND_PERIOD_START, 0L);
+    }
+
+    public static void setDndPeriodStart(long value) {
+        prefs().edit().putLong(KEY_DND_PERIOD_START, value).apply();
+    }
+
+    public static void countDeferredPush(int date, int id) {
+        long start = getDndPeriodStart();
+        if (start > 0 && date < start) {
+            return;
+        }
+        if (date < lastCountedDate || (date == lastCountedDate && id <= lastCountedId)) {
+            return;
+        }
+        lastCountedDate = date;
+        lastCountedId = id;
         setPendingCount(Math.min(999, getPendingCount() + 1));
     }
 
@@ -237,13 +258,22 @@ public class OtherFeatures {
 
     private static void tick() {
         if (isDndActiveNow()) {
+            if (getDndPeriodStart() == 0L) {
+                lastCountedDate = 0;
+                lastCountedId = 0;
+                setDndPeriodStart(System.currentTimeMillis() / 1000L);
+            }
             return;
         }
         int pending = getPendingCount();
         if (pending <= 0) {
+            setDndPeriodStart(0L);
             return;
         }
         setPendingCount(0);
+        setDndPeriodStart(0L);
+        lastCountedDate = 0;
+        lastCountedId = 0;
         postSummary(pending);
     }
 

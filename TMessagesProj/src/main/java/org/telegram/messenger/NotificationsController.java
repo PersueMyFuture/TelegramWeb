@@ -4199,7 +4199,8 @@ public class NotificationsController extends BaseController implements Notificat
             return;
         }
         if (OtherFeatures.isDndActiveNow() && OtherFeatures.getDndMode() == OtherFeatures.MODE_DEFER && !isAnyPushWhitelisted()) {
-            OtherFeatures.countDeferredPush();
+            MessageObject lastPush = pushMessages.get(pushMessages.size() - 1);
+            OtherFeatures.countDeferredPush(lastPush.messageOwner.date, lastPush.getId());
             return;
         }
         try {
