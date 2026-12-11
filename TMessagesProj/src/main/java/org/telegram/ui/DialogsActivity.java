@@ -13694,6 +13694,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         io.setColors(getThemedColor(Theme.key_actionBarDefaultTitle), getThemedColor(Theme.key_actionBarDefaultTitle));
         io.setDimAlpha(0x08);
 
+        io.add(R.drawable.menu_premium_clock_add, "待提醒消息", () -> presentFragment(new ReminderListActivity()));
+        io.addGap();
+
         final Activity activity = getParentActivity();
         final LaunchActivity launchActivity;
         if (activity instanceof LaunchActivity) {

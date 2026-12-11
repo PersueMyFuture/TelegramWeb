@@ -6676,11 +6676,6 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
         senderSelectView = new SenderSelectView(getContext());
         senderSelectView.setOnClickListener(v -> {
-            // 自定义：原「切换发言身份」入口改为打开待提醒消息列表
-            if (parentFragment != null) {
-                parentFragment.presentFragment(new org.telegram.ui.ReminderListActivity());
-                return;
-            }
             if (isLiveComment ? isPopupShowing() : getTranslationY() != 0) {
                 onEmojiSearchClosed = () -> senderSelectView.callOnClick();
                 if (isLiveComment) {
@@ -15929,22 +15924,15 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (defPeer == null && delegate.getSendAsPeers() != null && !delegate.getSendAsPeers().peers.isEmpty()) {
             defPeer = delegate.getSendAsPeers().peers.get(0).peer;
         }
-        final boolean hasReminders = org.telegram.messenger.MessageReminder.getList().length() > 0;
-        final boolean isVisible = !forceHide && hasReminders
+        final boolean isVisible = !forceHide && defPeer != null
+            && (delegate.getSendAsPeers() == null || delegate.getSendAsPeers().peers.size() > 1)
             && !isEditingMessage() && !isRecordingAudioVideo()
-            && (runningAnimationAudio == null || !runningAnimationAudio.isRunning() || vtSendAsBack)
+            && (runningAnimationAudio == null || !runningAnimationAudio.isRunning() || vtSendAsBack) // the trash animation plays where the avatar is
             && (recordedAudioPanel == null || recordedAudioPanel.getVisibility() != View.VISIBLE)
+            && (isLiveComment || (!ChatObject.isChannelAndNotMegaGroup(chat) || ChatObject.canSendAsPeers(chat)) && !ChatObject.isMonoForum(chat))
             && (parentFragment == null || parentFragment.getChatMode() != ChatActivity.MODE_WELCOME_MESSAGES);
         if (isVisible) {
             createSenderSelectView();
-        }
-        if (senderSelectView != null && hasReminders) {
-            if (defPeer == null) {
-                senderSelectView.setCustomIcon(R.drawable.menu_premium_clock_add);
-            } else {
-                senderSelectView.clearCustomIcon();
-            }
-            senderSelectView.setContentDescription("待提醒消息");
         }
         if (defPeer != null) {
             if (defPeer.channel_id != 0) {

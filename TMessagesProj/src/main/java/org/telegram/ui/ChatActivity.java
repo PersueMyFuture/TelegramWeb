@@ -1735,6 +1735,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int charge_fee = 72;
 
     private final static int chat_menu_topic_create = 73;
+    private final static int chat_menu_reminder = 84;
     private final static int chat_menu_topics_panel = 75;
     private final static int save_chat_wallpaper = 76;
 
@@ -4317,6 +4318,17 @@ public class ChatActivity extends BaseFragment implements
         });
 
         ActionBarMenu menu = actionBar.createMenu();
+
+        reminderMenuItem = menu.addItem(chat_menu_reminder, R.drawable.menu_premium_clock_add);
+        reminderMenuItem.setContentDescription("待提醒消息");
+        reminderMenuItem.setOnClickListener(v -> {
+            if (org.telegram.messenger.MessageReminder.getList().length() > 0) {
+                presentFragment(new ReminderListActivity());
+            } else {
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.info, "暂无待提醒的消息").show();
+            }
+        });
+        updateReminderMenuItem();
 
         if (chatMode == MODE_QUICK_REPLIES && !QuickRepliesController.isSpecial(quickReplyShortcut)) {
             menu.addItem(edit_quick_reply, R.drawable.group_edit).setContentDescription(LocaleController.getString(R.string.Edit));
@@ -31376,13 +31388,17 @@ public class ChatActivity extends BaseFragment implements
 
     Bulletin.Delegate bulletinDelegate;
 
+    private void updateReminderMenuItem() {
+        if (reminderMenuItem != null) {
+            reminderMenuItem.setVisibility(org.telegram.messenger.MessageReminder.getList().length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
         updateDndWhitelistBanner();
-        if (chatActivityEnterView != null) {
-            chatActivityEnterView.updateSendAsButton();
-        }
+        updateReminderMenuItem();
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -48033,9 +48049,7 @@ public class ChatActivity extends BaseFragment implements
             }
             org.telegram.messenger.MessageReminder.schedule(getParentActivity(), currentAccount, reminderDialogId, reminderMessageId, reminderText, time);
             BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, "已设置定时提醒").show();
-            if (chatActivityEnterView != null) {
-                chatActivityEnterView.updateSendAsButton();
-            }
+            updateReminderMenuItem();
         }, null, new AlertsCreator.ScheduleDatePickerColors(themeDelegate), themeDelegate);
     }
 
