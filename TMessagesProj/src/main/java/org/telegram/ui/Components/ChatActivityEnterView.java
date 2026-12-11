@@ -15924,7 +15924,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (defPeer == null && delegate.getSendAsPeers() != null && !delegate.getSendAsPeers().peers.isEmpty()) {
             defPeer = delegate.getSendAsPeers().peers.get(0).peer;
         }
-        final boolean isVisible = !forceHide && defPeer != null
+        final boolean isVisible = org.telegram.messenger.OtherFeatures.showSendAsButton() && !forceHide && defPeer != null
             && (delegate.getSendAsPeers() == null || delegate.getSendAsPeers().peers.size() > 1)
             && !isEditingMessage() && !isRecordingAudioVideo()
             && (runningAnimationAudio == null || !runningAnimationAudio.isRunning() || vtSendAsBack) // the trash animation plays where the avatar is

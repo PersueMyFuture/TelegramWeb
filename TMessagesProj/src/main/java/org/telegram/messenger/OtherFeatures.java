@@ -32,6 +32,7 @@ public class OtherFeatures {
     public static final String KEY_DND_PERIOD_START = "other_dnd_period_start";
     public static final String KEY_SHOW_SPEED = "other_show_speed";
     public static final String KEY_STORIES_TOUCH = "other_stories_touch";
+    public static final String KEY_SHOW_SEND_AS = "other_show_send_as";
     public static final String KEY_REMINDERS = "other_reminders";
     public static final String KEY_DND_WHITELIST = "other_dnd_whitelist";
 
@@ -204,6 +205,14 @@ public class OtherFeatures {
 
     public static void setShowSpeed(boolean value) {
         prefs().edit().putBoolean(KEY_SHOW_SPEED, value).apply();
+    }
+
+    public static boolean showSendAsButton() {
+        return prefs().getBoolean(KEY_SHOW_SEND_AS, false);
+    }
+
+    public static void setShowSendAsButton(boolean value) {
+        prefs().edit().putBoolean(KEY_SHOW_SEND_AS, value).apply();
     }
 
     public static boolean isStoriesTouch() {

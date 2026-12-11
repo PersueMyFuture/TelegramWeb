@@ -79,10 +79,19 @@ public class DndWhitelistActivity extends BaseFragment {
             if (dialogId == 0) {
                 return;
             }
-            Bundle args = new Bundle();
-            args.putLong("dialog_id", dialogId);
-            ChatActivity chatActivity = new ChatActivity(args);
-            presentFragment(chatActivity);
+            try {
+                android.content.Intent intent = new android.content.Intent(org.telegram.messenger.ApplicationLoader.applicationContext, LaunchActivity.class);
+                intent.setAction("com.tmessages.openchat" + Math.random() + Integer.MAX_VALUE);
+                intent.setFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                if (dialogId > 0) {
+                    intent.putExtra("userId", dialogId);
+                } else {
+                    intent.putExtra("chatId", -dialogId);
+                }
+                intent.putExtra("currentAccount", currentAccount);
+                getParentActivity().startActivity(intent);
+            } catch (Exception ignore) {
+            }
         });
 
         listView.setOnItemLongClickListener((view, position) -> {

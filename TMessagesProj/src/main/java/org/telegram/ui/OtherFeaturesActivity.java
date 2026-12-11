@@ -57,6 +57,7 @@ public class OtherFeaturesActivity extends BaseFragment {
     private static final int ID_REMIND = 9;
     private static final int ID_WHITELIST = 10;
     private static final int ID_WHITELIST_HEADER = 11;
+    private static final int ID_SEND_AS = 12;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -128,6 +129,9 @@ public class OtherFeaturesActivity extends BaseFragment {
                 ((TextCheckCell) view).setChecked(OtherFeatures.isStoriesTouch());
             } else if (item.id == ID_WHITELIST) {
                 presentFragment(new DndWhitelistActivity());
+            } else if (item.id == ID_SEND_AS) {
+                OtherFeatures.setShowSendAsButton(!OtherFeatures.showSendAsButton());
+                ((TextCheckCell) view).setChecked(OtherFeatures.showSendAsButton());
             } else if (item.id == ID_REMIND) {
                 OtherFeatures.setRemindersEnabled(!OtherFeatures.isRemindersEnabled());
                 ((TextCheckCell) view).setChecked(OtherFeatures.isRemindersEnabled());
@@ -173,6 +177,7 @@ public class OtherFeaturesActivity extends BaseFragment {
         items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, null));
         items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "消息"));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_REMIND, "消息定时提醒", "开启后，长按聊天中的消息可在菜单里设置「定时提醒」，到点弹出通知，点击通知跳转到该消息。"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_SEND_AS, "显示切换发言身份按钮", "关闭后输入框左侧不显示发言身份头像。重新进入聊天生效。"));
         items.add(new ItemInner(VIEW_TYPE_SHADOW, 0, null));
         items.add(new ItemInner(VIEW_TYPE_HEADER, 0, "显示"));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_SPEED, "传输速度显示", "在文件气泡、下载列表和视频播放器日期旁显示当前上传/下载速度。"));
@@ -260,6 +265,8 @@ public class OtherFeaturesActivity extends BaseFragment {
                     checked = OtherFeatures.isStoriesTouch();
                 } else if (item.id == ID_REMIND) {
                     checked = OtherFeatures.isRemindersEnabled();
+                } else if (item.id == ID_SEND_AS) {
+                    checked = OtherFeatures.showSendAsButton();
                 } else {
                     return;
                 }
