@@ -1627,10 +1627,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     public void setSearchUiForActionMode(boolean visible) {
-        if (searchTabsAndFiltersLayout != null) {
-            searchTabsAndFiltersLayout.setAlpha(visible ? 1f : 0f);
-            searchTabsAndFiltersLayout.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
-        }
         checkUi_searchFieldVisibility();
     }
 
@@ -14017,8 +14013,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (searchTabsAndFiltersLayout != null) {
             final float factor0 = searchTabsView != null ? 1 : 0;
             final float factor1 = animatorSearchVisible.getFloatValue();
-            final float actionFactor = (searchViewPager != null && searchViewPager.actionModeShowing()) ? 0f : (1f - Math.max(progressToActionMode, animatorActionModeVisible.getFloatValue()));
-            final float factor = factor0 * factor1 * actionFactor;
+            final float factor = factor0 * factor1;
             final float s = lerp(0.98f, 1f, factor);
 
             searchTabsAndFiltersLayout.setScaleX(s);
