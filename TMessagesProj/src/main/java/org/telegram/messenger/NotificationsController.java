@@ -4199,8 +4199,17 @@ public class NotificationsController extends BaseController implements Notificat
             return;
         }
         if (OtherFeatures.isDndActiveNow() && OtherFeatures.getDndMode() == OtherFeatures.MODE_DEFER && !isAnyPushWhitelisted()) {
-            MessageObject lastPush = pushMessages.get(pushMessages.size() - 1);
-            OtherFeatures.countDeferredPush(lastPush.messageOwner.date, lastPush.getId());
+            MessageObject lastPush = null;
+            for (int i = pushMessages.size() - 1; i >= 0; i--) {
+                MessageObject pushMessage = pushMessages.get(i);
+                if (isGlobalNotificationsEnabled(pushMessage.getDialogId(), false, false)) {
+                    lastPush = pushMessage;
+                    break;
+                }
+            }
+            if (lastPush != null) {
+                OtherFeatures.countDeferredPush(lastPush.messageOwner.date, lastPush.getId());
+            }
             return;
         }
         try {
