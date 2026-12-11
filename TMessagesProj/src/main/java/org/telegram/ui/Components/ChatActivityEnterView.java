@@ -6676,6 +6676,11 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
         senderSelectView = new SenderSelectView(getContext());
         senderSelectView.setOnClickListener(v -> {
+            // 自定义：原「切换发言身份」入口改为打开待提醒消息列表
+            if (parentFragment != null) {
+                parentFragment.presentFragment(new org.telegram.ui.ReminderListActivity());
+                return;
+            }
             if (isLiveComment ? isPopupShowing() : getTranslationY() != 0) {
                 onEmojiSearchClosed = () -> senderSelectView.callOnClick();
                 if (isLiveComment) {
