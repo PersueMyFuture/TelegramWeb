@@ -101,11 +101,14 @@ public class ReminderListActivity extends BaseFragment {
             }
             final JSONObject object = adapter.getItem(position);
             AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-            builder.setTitle("取消定时提醒");
-            builder.setMessage("删除这条定时提醒？");
-            builder.setPositiveButton("删除", (dialog, which) -> {
-                MessageReminder.cancel(ApplicationLoader.applicationContext, object.optLong("d"), object.optInt("m"));
-                loadItems();
+            builder.setTitle("定时提醒");
+            builder.setItems(new CharSequence[]{"修改提醒时间", "删除提醒"}, (dialog, which) -> {
+                if (which == 0) {
+                    editReminderTime(object);
+                } else {
+                    MessageReminder.cancel(ApplicationLoader.applicationContext, object.optLong("d"), object.optInt("m"));
+                    loadItems();
+                }
             });
             builder.setNegativeButton("取消", null);
             showDialog(builder.create());
@@ -132,6 +135,20 @@ public class ReminderListActivity extends BaseFragment {
             getParentActivity().startActivity(intent);
         } catch (Exception ignore) {
         }
+    }
+
+    private void editReminderTime(JSONObject object) {
+        final Context context = getParentActivity();
+        if (context == null) {
+            return;
+        }
+        AlertsCreator.createScheduleDatePickerDialog(context, "提醒时间", object.optLong("d"), -1, true, (notify, scheduleDate, repeatPeriod) -> {
+            try {
+                MessageReminder.schedule(ApplicationLoader.applicationContext, object.optInt("a"), object.optLong("d"), object.optInt("m"), object.optString("x"), scheduleDate * 1000L);
+                loadItems();
+            } catch (Exception ignore) {
+            }
+        }, null).show();
     }
 
     private void loadItems() {
