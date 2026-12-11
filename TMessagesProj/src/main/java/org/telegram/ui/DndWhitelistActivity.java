@@ -140,17 +140,17 @@ public class DndWhitelistActivity extends BaseFragment {
     private CharSequence getDialogTitle(long dialogId) {
         MessagesController controller = MessagesController.getInstance(currentAccount);
         if (dialogId > 0) {
-            TLRPC.Chat chat = controller.getChat(dialogId);
-            if (chat != null && !TextUtils.isEmpty(chat.title)) {
-                return chat.title;
-            }
-            return "群组 " + dialogId;
-        } else {
-            TLRPC.User user = controller.getUser(-dialogId);
+            TLRPC.User user = controller.getUser(dialogId);
             if (user != null) {
                 return UserObject.getUserName(user);
             }
-            return "用户 " + (-dialogId);
+            return "用户 " + dialogId;
+        } else {
+            TLRPC.Chat chat = controller.getChat(-dialogId);
+            if (chat != null && !TextUtils.isEmpty(chat.title)) {
+                return chat.title;
+            }
+            return "群组 " + (-dialogId);
         }
     }
 
@@ -171,7 +171,7 @@ public class DndWhitelistActivity extends BaseFragment {
         }
 
         public long getId(int position) {
-            int index = position - 2;
+            int index = position - 1;
             if (index < 0 || index >= ids.size()) {
                 return 0;
             }
@@ -187,8 +187,8 @@ public class DndWhitelistActivity extends BaseFragment {
                 ((TextInfoPrivacyCell) holder.itemView).setText("白名单里的聊天在免打扰时段内仍会正常通知；点击聊天可进入，长按可在聊天菜单里移出白名单。");
             } else {
                 TextSettingsCell cell = (TextSettingsCell) holder.itemView;
-                long dialogId = ids.get(position - 2);
-                cell.setText(getDialogTitle(dialogId), position - 2 < ids.size() - 1);
+                long dialogId = ids.get(position - 1);
+                cell.setText(getDialogTitle(dialogId), position - 1 < ids.size() - 1);
             }
         }
 
