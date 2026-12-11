@@ -51,10 +51,11 @@ public class ReminderReceiver extends BroadcastReceiver {
         open.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         if (dialogId > 0) {
             open.putExtra("userId", dialogId);
-        } else {
+            open.putExtra("message_id", messageId);
+        } else if (dialogId < 0) {
             open.putExtra("chatId", -dialogId);
+            open.putExtra("message_id", messageId);
         }
-        open.putExtra("message_id", messageId);
         open.putExtra("currentAccount", account);
         final PendingIntent contentIntent = PendingIntent.getActivity(context, 0, open,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT);

@@ -3,7 +3,16 @@ package org.telegram.ui;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.text.InputType;
+import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.View;
+import android.view.View.MeasureSpec;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
+import android.widget.TextView;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
@@ -17,7 +26,11 @@ import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.MessageReminder;
+import org.telegram.messenger.ContactsController;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
+import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -25,6 +38,7 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
+import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 
@@ -56,9 +70,12 @@ public class ReminderListActivity extends BaseFragment {
             public void onItemClick(int id) {
                 if (id == -1) {
                     finishFragment();
+                } else if (id == 1) {
+                    showCreateCustomReminder();
                 }
             }
         });
+        simpleActionBar.createMenu().addItem(1, R.drawable.msg_add).setContentDescription("新建提醒");
 
         fragmentView = new FrameLayout(context);
         FrameLayout frameLayout = (FrameLayout) fragmentView;
@@ -72,7 +89,10 @@ public class ReminderListActivity extends BaseFragment {
 
         listView.setOnItemClickListener((view, position) -> {
             if (adapter.isRow(position)) {
-                openChat(adapter.getItem(position));
+                final JSONObject object = adapter.getItem(position);
+                if (object.optLong("d") != 0) {
+                    openChat(object);
+                }
             }
         });
         listView.setOnItemLongClickListener((view, position) -> {
@@ -137,6 +157,102 @@ public class ReminderListActivity extends BaseFragment {
         }
     }
 
+    private String sourceOf(JSONObject object) {
+        final long dialogId = object.optLong("d");
+        if (dialogId == 0) {
+            return "自定义提醒";
+        }
+        try {
+            final int account = object.optInt("a");
+            final MessagesController controller = MessagesController.getInstance(account);
+            if (dialogId > 0) {
+                final TLRPC.User user = controller.getUser(dialogId);
+                return user == null ? "私聊" : ContactsController.formatName(user.first_name, user.last_name);
+            }
+            final TLRPC.Chat chat = controller.getChat(-dialogId);
+            return chat == null ? "群组" : chat.title;
+        } catch (Exception e) {
+            return "聊天";
+        }
+    }
+
+    private void showCreateCustomReminder() {
+        final Context context = getParentActivity();
+        if (context == null) {
+            return;
+        }
+        final EditText editText = new EditText(context);
+        editText.setHint("提醒内容");
+        editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        editText.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        editText.setTextSize(16);
+        final FrameLayout container = new FrameLayout(context);
+        container.setPadding(dp(20), dp(8), dp(20), 0);
+        container.addView(editText, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        final AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle("自定义提醒");
+        builder.setView(container);
+        builder.setPositiveButton("下一步", (dialog, which) -> {
+            final String text = editText.getText().toString().trim();
+            if (TextUtils.isEmpty(text)) {
+                return;
+            }
+            AlertsCreator.createScheduleDatePickerDialog(context, "提醒时间", 0, -1, true, (notify, scheduleDate, repeatPeriod) -> {
+                MessageReminder.schedule(ApplicationLoader.applicationContext, 0, 0, 0, text, scheduleDate * 1000L);
+                loadItems();
+            }, null).show();
+        });
+        builder.setNegativeButton("取消", null);
+        showDialog(builder.create());
+    }
+
+    private class ReminderCell extends FrameLayout {
+        private final TextView textView;
+        private final TextView subtitleView;
+        private final Paint dividerPaint = new Paint();
+        private boolean divider;
+        private final Paint backgroundPaint = new Paint();
+
+        ReminderCell(Context context) {
+            super(context);
+            setWillNotDraw(false);
+            backgroundPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+            dividerPaint.setColor(Theme.getColor(Theme.key_divider));
+            textView = new TextView(context);
+            textView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 15);
+            textView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+            textView.setSingleLine(true);
+            textView.setEllipsize(TextUtils.TruncateAt.END);
+            addView(textView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 21, 10, 21, 0));
+            subtitleView = new TextView(context);
+            subtitleView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 12);
+            subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText3));
+            subtitleView.setSingleLine(true);
+            subtitleView.setEllipsize(TextUtils.TruncateAt.END);
+            addView(subtitleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 21, 32, 21, 0));
+        }
+
+        void set(String text, String subtitle, boolean divider) {
+            this.divider = divider;
+            textView.setText(text);
+            subtitleView.setText(subtitle);
+            invalidate();
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(dp(58), MeasureSpec.EXACTLY));
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            canvas.drawRect(0, 0, getMeasuredWidth(), getMeasuredHeight(), backgroundPaint);
+            if (divider) {
+                canvas.drawRect(dp(21), getMeasuredHeight() - 1, getMeasuredWidth(), getMeasuredHeight(), dividerPaint);
+            }
+        }
+    }
+
     private class ListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
         private static final int VIEW_TYPE_HEADER = 0;
@@ -179,7 +295,7 @@ public class ReminderListActivity extends BaseFragment {
                     view = new TextInfoPrivacyCell(parent.getContext());
                     break;
                 default:
-                    view = new TextSettingsCell(parent.getContext());
+                    view = new ReminderCell(parent.getContext());
                     break;
             }
             return new RecyclerListView.Holder(view);
@@ -202,12 +318,12 @@ public class ReminderListActivity extends BaseFragment {
                 }
                 case VIEW_TYPE_ROW: {
                     JSONObject object = getItem(position);
-                    TextSettingsCell cell = (TextSettingsCell) holder.itemView;
+                    ReminderCell cell = (ReminderCell) holder.itemView;
                     String text = object.optString("x");
                     if (text == null || text.isEmpty()) {
                         text = "这条消息";
                     }
-                    cell.setTextAndValue(text, format.format(new Date(object.optLong("t"))), position < items.size());
+                    cell.set(text, format.format(new Date(object.optLong("t"))) + "    " + sourceOf(object), position < items.size());
                     break;
                 }
             }
