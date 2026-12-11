@@ -890,6 +890,9 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
             backDrawable.setColorFilter(null);
         }
         isActionModeShowed = show;
+        if (parent instanceof org.telegram.ui.DialogsActivity) {
+            ((org.telegram.ui.DialogsActivity) parent).setSearchUiForActionMode(!show);
+        }
         if (show) {
             AndroidUtilities.hideKeyboard(parent.getParentActivity().getCurrentFocus());
             parent.getActionBar().showActionMode();

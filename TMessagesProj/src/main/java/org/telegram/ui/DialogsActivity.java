@@ -1626,6 +1626,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
+    public void setSearchUiForActionMode(boolean visible) {
+        final float alpha = visible ? 1f : 0f;
+        if (fragmentSearchField != null) {
+            fragmentSearchField.setAlpha(alpha);
+            fragmentSearchField.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
+        }
+        if (searchTabsAndFiltersLayout != null) {
+            searchTabsAndFiltersLayout.setAlpha(alpha);
+            searchTabsAndFiltersLayout.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
+        }
+    }
+
     private float getSearchFieldAdditionOffset() {
         return -lerp(dp(4), dp(SEARCH_FIELD_HEIGHT_HIDDEN), animatorSearchVisible.getFloatValue());
     }
