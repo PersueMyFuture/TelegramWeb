@@ -18,7 +18,7 @@ import org.telegram.ui.LaunchActivity;
 
 public class ReminderReceiver extends BroadcastReceiver {
 
-    static final String CHANNEL_ID = "reminders_v2";
+    static final String CHANNEL_ID = "reminders_v3";
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -43,6 +43,8 @@ public class ReminderReceiver extends BroadcastReceiver {
             channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             channel.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
                     new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build());
+            channel.setBypassDnd(true);
+            channel.setImportance(NotificationManager.IMPORTANCE_HIGH);
             notificationManager.createNotificationChannel(channel);
         }
 
@@ -68,11 +70,13 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setContentIntent(contentIntent)
                 .setWhen(System.currentTimeMillis())
                 .setShowWhen(true)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setDefaults(NotificationCompat.DEFAULT_ALL)
                 .setVibrate(new long[]{0, 250, 150, 250})
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setCategory(NotificationCompat.CATEGORY_REMINDER);
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setFullScreenIntent(contentIntent, true)
+                .setOnlyAlertOnce(false);
 
         try {
             NotificationManagerCompat.from(context).notify(("reminder:" + dialogId + ":" + messageId).hashCode(), builder.build());
