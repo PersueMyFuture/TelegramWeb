@@ -31380,6 +31380,9 @@ public class ChatActivity extends BaseFragment implements
     public void onResume() {
         super.onResume();
         updateDndWhitelistBanner();
+        if (chatActivityEnterView != null) {
+            chatActivityEnterView.updateSendAsButton();
+        }
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -48030,6 +48033,9 @@ public class ChatActivity extends BaseFragment implements
             }
             org.telegram.messenger.MessageReminder.schedule(getParentActivity(), currentAccount, reminderDialogId, reminderMessageId, reminderText, time);
             BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, "已设置定时提醒").show();
+            if (chatActivityEnterView != null) {
+                chatActivityEnterView.updateSendAsButton();
+            }
         }, null, new AlertsCreator.ScheduleDatePickerColors(themeDelegate), themeDelegate);
     }
 
