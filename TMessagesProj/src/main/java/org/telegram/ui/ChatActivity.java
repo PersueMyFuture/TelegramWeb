@@ -475,6 +475,7 @@ public class ChatActivity extends BaseFragment implements
     private TopicsSidePanel topicsPanel;
     private ActionBarMenuItem.Item translateItem;
     private ActionBarMenuItem searchIconItem;
+    private ActionBarMenuItem reminderMenuItem;
     private ActionBarMenu.LazyItem audioCallIconItem;
     private boolean searchItemVisible;
     private RadialProgressView progressBar;
