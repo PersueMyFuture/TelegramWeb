@@ -1627,15 +1627,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     public void setSearchUiForActionMode(boolean visible) {
-        final float alpha = visible ? 1f : 0f;
-        if (fragmentSearchField != null) {
-            fragmentSearchField.setAlpha(alpha);
-            fragmentSearchField.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
-        }
         if (searchTabsAndFiltersLayout != null) {
-            searchTabsAndFiltersLayout.setAlpha(alpha);
+            searchTabsAndFiltersLayout.setAlpha(visible ? 1f : 0f);
             searchTabsAndFiltersLayout.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
         }
+        checkUi_searchField();
     }
 
     private float getSearchFieldAdditionOffset() {
@@ -14145,8 +14141,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         // 聊天列表顶部不显示搜索框，只在搜索界面显示（此时顶栏图标让位）
         final boolean searching = searchIsShowed || (searchViewPager != null && searchViewPager.getVisibility() == View.VISIBLE);
-        fragmentSearchField.setAlpha(searching ? 1f : 0f);
-        fragmentSearchField.setVisibility(searching ? View.VISIBLE : View.GONE);
+        final boolean actionModeVisibleNow = progressToActionMode > 0.5f || animatorActionModeVisible.getFloatValue() > 0.5f || (searchViewPager != null && searchViewPager.actionModeShowing());
+        fragmentSearchField.setAlpha(searching && !actionModeVisibleNow ? 1f : 0f);
+        fragmentSearchField.setVisibility(searching && !actionModeVisibleNow ? View.VISIBLE : View.GONE);
         animatorSearchButtonVisible.setValue(!searching, true);
     }
 
