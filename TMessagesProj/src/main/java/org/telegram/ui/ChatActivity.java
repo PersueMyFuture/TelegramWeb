@@ -48024,7 +48024,7 @@ public class ChatActivity extends BaseFragment implements
             return;
         }
         final boolean show = org.telegram.messenger.OtherFeatures.isDndActiveNow() && org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id);
-        dndWhitelistBanner.setVisibility(show ? View.VISIBLE : View.GONE);
+        topPanelLayout.setViewVisible(dndWhitelistBanner, show, false);
         if (show) {
             dndWhitelistBanner.setText(org.telegram.messenger.OtherFeatures.getDndMode() == org.telegram.messenger.OtherFeatures.MODE_DEFER
                     ? "免打扰期间本聊天仍会通知 · 点此移出白名单"
