@@ -236,7 +236,7 @@ public class OtherFeatures {
     }
 
     private static void tick() {
-        if (!isDndEnabled() || isDndActive()) {
+        if (isDndActiveNow()) {
             return;
         }
         int pending = getPendingCount();
