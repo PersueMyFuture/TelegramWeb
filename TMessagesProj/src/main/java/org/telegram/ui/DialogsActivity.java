@@ -1631,7 +1631,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             searchTabsAndFiltersLayout.setAlpha(visible ? 1f : 0f);
             searchTabsAndFiltersLayout.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
         }
-        checkUi_searchField();
+        checkUi_searchFieldVisibility();
     }
 
     private float getSearchFieldAdditionOffset() {
