@@ -476,7 +476,7 @@ public class ChatActivity extends BaseFragment implements
     private ActionBarMenuItem.Item translateItem;
     private ActionBarMenuItem searchIconItem;
     private ActionBarMenuItem reminderMenuItem;
-    private org.telegram.ui.ActionBar.ActionBarMenuSubItem dndWhitelistItem;
+    private org.telegram.ui.ActionBar.ActionBarMenuItem.Item dndWhitelistItem;
     private ActionBarMenu.LazyItem audioCallIconItem;
     private boolean searchItemVisible;
     private RadialProgressView progressBar;
@@ -3845,7 +3845,8 @@ public class ChatActivity extends BaseFragment implements
                     org.telegram.messenger.OtherFeatures.setDndWhitelisted(dialog_id, whitelisted);
                     updateDndWhitelistBanner();
                     if (dndWhitelistItem != null) {
-                        dndWhitelistItem.setTextAndIcon(whitelisted ? "移出免打扰白名单" : "加入免打扰白名单", R.drawable.msg_mute);
+                        dndWhitelistItem.text = whitelisted ? "移出免打扰白名单" : "加入免打扰白名单";
+                        dndWhitelistItem.icon = R.drawable.msg_mute;
                     }
                     BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.raw.contact_check, whitelisted ? "已加入免打扰白名单" : "已移出免打扰白名单").show();
                 } else if (id == view_as_topics) {
