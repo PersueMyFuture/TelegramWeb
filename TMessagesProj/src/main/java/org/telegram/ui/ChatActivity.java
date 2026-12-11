@@ -8177,6 +8177,12 @@ public class ChatActivity extends BaseFragment implements
         };
         chatActivityEnterView.setVisibility(View.VISIBLE);
         chatActivityEnterView.getEditField().adaptiveCreateLinkDialog = true;
+        if (chatActivityEnterView.getAttachButton() != null) {
+            chatActivityEnterView.getAttachButton().setOnLongClickListener(v -> {
+                presentFragment(new ReminderListActivity());
+                return true;
+            });
+        }
         if (chatMode == MODE_EDIT_BUSINESS_LINK) {
             chatActivityEnterView.setDelegate(new ChatActivityEnterView.ChatActivityEnterViewDelegate() {
                 @Override

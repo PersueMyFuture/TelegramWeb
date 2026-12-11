@@ -132,6 +132,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.MessageReminder;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
@@ -21718,6 +21719,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     timeWidth = this.timeWidth;
                 }
                 drawTimeInternal(canvas, currentAlpha, fromParent, timeX, timeLayout, timeWidth, drawSelectionBackground);
+            }
+        }
+
+        if (currentMessageObject != null && !currentMessageObject.notime && timeWidth > 0) {
+            final long reminderTime = MessageReminder.getReminderTime(currentMessageObject.getDialogId(), currentMessageObject.getId());
+            if (reminderTime > 0) {
+                final CharSequence label = "\u23F0 " + android.text.format.DateFormat.format("HH:mm", reminderTime);
+                final int oldColor = Theme.chat_timePaint.getColor();
+                Theme.chat_timePaint.setColor(Theme.getColor(Theme.key_chat_messageLinkIn));
+                canvas.drawText(label.toString(), getTimeX() + timeWidth + dp(6), getTimeY() + dp(11), Theme.chat_timePaint);
+                Theme.chat_timePaint.setColor(oldColor);
             }
         }
 
