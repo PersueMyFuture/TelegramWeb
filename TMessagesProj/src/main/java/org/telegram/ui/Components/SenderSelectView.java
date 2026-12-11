@@ -37,6 +37,7 @@ public class SenderSelectView extends View implements Theme.Colorable {
     private Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Paint menuPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
+    private Drawable customIcon;
     private SpringAnimation menuSpring;
     private ValueAnimator menuAnimator;
     private float menuProgress;
@@ -109,7 +110,17 @@ public class SenderSelectView extends View implements Theme.Colorable {
 
         super.onDraw(canvas);
 
-        avatarImage.draw(canvas);
+        if (customIcon != null) {
+            int size = Math.min(getWidth(), getHeight());
+            int icon = (int) (size * 0.62f);
+            int left = (getWidth() - icon) / 2;
+            int top = (getHeight() - icon) / 2;
+            customIcon.setBounds(left, top, left + icon, top + icon);
+            customIcon.setAlpha(255);
+            customIcon.draw(canvas);
+        } else {
+            avatarImage.draw(canvas);
+        }
 
         int alpha = (int) (menuProgress * 0xFF);
         backgroundPaint.setAlpha(alpha);
@@ -132,7 +143,22 @@ public class SenderSelectView extends View implements Theme.Colorable {
      * Sets new User or Chat to be bound as the avatar
      * @param obj User or chat
      */
+    public void setCustomIcon(int resId) {
+        customIcon = resId == 0 ? null : getResources().getDrawable(resId);
+        if (customIcon != null) {
+            avatarImage.setVisible(false, false);
+        }
+        invalidate();
+    }
+
+    public void clearCustomIcon() {
+        customIcon = null;
+        avatarImage.setVisible(true, false);
+        invalidate();
+    }
+
     public void setAvatar(TLObject obj) {
+        clearCustomIcon();
         String objName = "";
         if (obj instanceof TLRPC.User) {
             objName = UserObject.getFirstName((TLRPC.User) obj);

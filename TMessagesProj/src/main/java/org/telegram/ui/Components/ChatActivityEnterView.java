@@ -15938,6 +15938,14 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (isVisible) {
             createSenderSelectView();
         }
+        if (senderSelectView != null && hasReminders) {
+            if (defPeer == null) {
+                senderSelectView.setCustomIcon(R.drawable.menu_premium_clock_add);
+            } else {
+                senderSelectView.clearCustomIcon();
+            }
+            senderSelectView.setContentDescription("待提醒消息");
+        }
         if (defPeer != null) {
             if (defPeer.channel_id != 0) {
                 TLRPC.Chat ch = MessagesController.getInstance(currentAccount).getChat(defPeer.channel_id);

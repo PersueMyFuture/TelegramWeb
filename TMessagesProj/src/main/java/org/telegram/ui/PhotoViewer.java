@@ -5648,7 +5648,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                         parentActivity.setRequestedOrientation(orientationLocked ? ActivityInfo.SCREEN_ORIENTATION_LOCKED : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                     }
                     if (lockOrientationItem != null) {
-                        lockOrientationItem.setText(orientationLocked ? "解锁屏幕方向" : "锁定屏幕方向");
+                        lockOrientationItem.setTextAndIcon("", orientationLocked ? R.drawable.menu_unlock : R.drawable.msg_mini_lock2);
                     }
                     if (containerView != null) {
                         BulletinFactory.of(containerView, resourcesProvider).createSimpleBulletin(R.raw.contact_check, orientationLocked ? "已锁定屏幕方向" : "已恢复自动旋转").show();
@@ -6006,7 +6006,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         galleryGap.setColor(0xff181818);
         menuItem.addSubItem(gallery_menu_openin, R.drawable.msg_openin, getString(R.string.OpenInExternalApp)).setColors(0xfffafafa, 0xfffafafa);
         pipItem = menuItem.addSubItem(gallery_menu_pip, R.drawable.menu_video_pip, getString(R.string.PipMinimize)).setColors(0xfffafafa, 0xfffafafa);
-        lockOrientationItem = menuItem.addSubItem(gallery_menu_lock_orientation, R.drawable.msg_settings, orientationLocked ? "解锁屏幕方向" : "锁定屏幕方向");
+        lockOrientationItem = menuItem.addSubItem(gallery_menu_lock_orientation, orientationLocked ? R.drawable.menu_unlock : R.drawable.msg_mini_lock2, "");
         lockOrientationItem.setColors(0xfffafafa, 0xfffafafa);
         // Live Captions, with the speech settings behind a gear on its right (as in a call's menu); shown once the
         // video's language is known to have a model
