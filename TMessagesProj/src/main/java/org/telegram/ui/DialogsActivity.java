@@ -9293,6 +9293,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         dndFallbackBanner.setVisibility(show ? View.VISIBLE : View.GONE);
         positionDndFallbackBanner();
+        checkUi_chatListViewPaddingsBottom();
     }
 
     private void updateUnreadOnlyBanner(boolean animated) {
@@ -14354,9 +14355,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private void checkUi_chatListViewPaddingsBottom() {
         if (viewPages != null) {
             final int listPaddingBottom = calculateListViewPaddingBottom();
+            final int dndExtraTop = dndFallbackBanner != null && dndFallbackBanner.getVisibility() == View.VISIBLE ? dp(46) : 0;
             for (int i = 0; i < viewPages.length; i++) {
                 if (viewPages[i] != null) {
-                    viewPages[i].listView.setPadding(0, viewPages[i].listView.topPadding, 0, listPaddingBottom);
+                    viewPages[i].listView.setPadding(0, viewPages[i].listView.topPadding + dndExtraTop, 0, listPaddingBottom);
                 }
             }
         }
