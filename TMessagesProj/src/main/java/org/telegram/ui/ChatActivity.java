@@ -7986,10 +7986,8 @@ public class ChatActivity extends BaseFragment implements
                 BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.raw.contact_check, "已移出免打扰白名单").show();
             }
         });
-        contentView.addView(dndWhitelistBanner, LayoutHelper.createFrameMarginPx(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, android.view.Gravity.BOTTOM | android.view.Gravity.FILL_HORIZONTAL, dp(8), 0, dp(8), dp(10)));
-        if (chatActivityEnterView != null) {
-            chatActivityEnterView.addOnLayoutChangeListener((v, l2, t2, r2, b2, ol2, ot2, or2, ob2) -> positionDndWhitelistBanner());
-        }
+        topPanelLayout.addView(dndWhitelistBanner, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 8, 0, 8, 0));
+        topPanelLayout.setPriority(dndWhitelistBanner, 2);
 
         overlayView = new View(context);
         overlayView.setOnTouchListener((v, event) -> {
@@ -47992,7 +47990,7 @@ public class ChatActivity extends BaseFragment implements
         if (dndWhitelistBanner == null) {
             return;
         }
-        dndWhitelistBanner.setTranslationY(-(chatActivityEnterView.getHeight() + dp(10)));
+        dndWhitelistBanner.setTranslationY(0);
     }
 
     private void updateDndWhitelistBanner() {
