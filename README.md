@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | `Telegram-{version}-arm64.apk` | `org.telegram.messenger` | 原版 release 包。无混淆，走官方 FCM 推送通道（`google-services.json` 已包含该包名），适合日常使用与对照测试 |
 | `Telegram-{version}-arm64-web.apk` | `org.telegram.messenger.web` | Telegram Web 的 standalone 构建，不依赖 GMS 也能独立运行，用于 Web 客户端相关测试 |
-| `Telegram-{version}-arm64-DEBUG-unsigned.apk` | `org.telegram.messenger.beta` | 与 `.web` 相同的 standalone 构建，使用 Pc 端登录 API；**未签名**，需自行 `apksigner sign`。如遇登录问题可参照 [opentele API 说明](https://deepwiki.com/thedemons/opentele/2.4-api-system#1) 自行修改 api_id/api_hash |
+| `Telegram-{version}-arm64-DEBUG-unsigned.apk` | `org.telegram.messenger.debug` | 与 `.web` 相同的 standalone 构建，使用 Pc 端登录 API；**未签名**，需自行 `apksigner sign`。如遇登录问题可参照 [opentele API 说明](https://deepwiki.com/thedemons/opentele/2.4-api-system#1) 自行修改 api_id/api_hash |
 
 三者可以同时安装在同一台设备上，互不覆盖。
 
@@ -119,7 +119,7 @@
 - Actions 中会同时出现三个独立的编译 job：
   - `org.telegram.messenger (release)`
   - `org.telegram.messenger.web (standalone)`
-  - `org.telegram.messenger.beta (standalone)`
+  - `org.telegram.messenger.debug (standalone)`
 - 三个 job 全部结束后，`Publish GitHub Release` 会把三个 APK 汇总到同一个 Release
 - Release 标题为 `Telegram {version}`，正文包含构建形态、上游 commit、包名对照表与上游变更列表
 
@@ -130,7 +130,7 @@
 ```
 Telegram-{version}-arm64.apk            # org.telegram.messenger
 Telegram-{version}-arm64-web.apk        # org.telegram.messenger.web
-Telegram-{version}-arm64-DEBUG-unsigned.apk   # org.telegram.messenger.beta（未签名）
+Telegram-{version}-arm64-DEBUG-unsigned.apk   # org.telegram.messenger.debug（未签名）
 ```
 
 ## 签名
@@ -150,5 +150,5 @@ Telegram-{version}-arm64-DEBUG-unsigned.apk   # org.telegram.messenger.beta（�
 ## 说明
 
 - 所有临时改动只发生在 CI 的 checkout 工作区，提交历史中不包含 API 注入
-- Release 包使用官方 FCM 通道；`google-services.json` 已包含 `org.telegram.messenger`、`org.telegram.messenger.beta`、`org.telegram.messenger.web` 三个包名
+- Release 包使用官方 FCM 通道；`google-services.json` 已包含 `org.telegram.messenger`、`org.telegram.messenger.debug`、`org.telegram.messenger.web` 三个包名
 - 若用于自己的 Telegram 应用，请先替换为自己的 `api_id` / `api_hash`、签名与 `google-services.json`

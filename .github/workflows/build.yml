@@ -34,12 +34,12 @@ jobs:
             task: assembleAfatStandalone
             suffix: ".web"
             file_suffix: "-web"
-          # standalone 包 + 官方 Pc 端登录 API，包名 org.telegram.messenger.beta
+          # standalone 包 + 官方 Pc 端登录 API，包名 org.telegram.messenger.debug
           - label: beta
-            package: org.telegram.messenger.beta
+            package: org.telegram.messenger.debug
             variant: standalone
             task: assembleAfatStandalone
-            suffix: ".beta"
+            suffix: ".debug"
             file_suffix: "-DEBUG"
 
     env:
@@ -166,7 +166,7 @@ jobs:
               gradle.write_text(text[:match.start(2)] + new_block + text[match.end(2):])
 
           # 2) .beta 包临时注入 APP_ID / APP_HASH
-          if pkg == "org.telegram.messenger.beta":
+          if pkg == "org.telegram.messenger.debug":
               bv = pathlib.Path("TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java")
               src = bv.read_text()
               src, id_count = re.subn(
@@ -184,7 +184,7 @@ jobs:
               bv.write_text(src)
 
           # 3) beta 包不打签名，产物为 unsigned，便于手动 apksigner 签名
-          if pkg == "org.telegram.messenger.beta":
+          if pkg == "org.telegram.messenger.debug":
               gradle = pathlib.Path("TMessagesProj_App/build.gradle")
               text = gradle.read_text()
               match = re.search(r"(standalone\s*\{)(.*?)(\n    \})", text, re.S)
@@ -328,7 +328,7 @@ jobs:
             echo "| --- | --- | --- |"
             echo "| \`Telegram-${VERSION_NAME}-arm64.apk\` | \`org.telegram.messenger\` | 原版 release 包：无混淆，支持 FCM 消息推送 |"
             echo "| \`Telegram-${VERSION_NAME}-arm64-web.apk\` | \`org.telegram.messenger.web\` | Telegram Web（standalone 构建） |"
-            echo "| \`Telegram-${VERSION_NAME}-arm64-DEBUG-unsigned.apk\` | \`org.telegram.messenger.beta\` | Telegram Web（standalone 构建）+ 使用官方 Pc 端登录 api，可绕过官方付费短信登录限制，验证码发送到其他已登录的 app；其余功能与 web 包相同；**未签名**，需自行 `apksigner sign` |"
+            echo "| \`Telegram-${VERSION_NAME}-arm64-DEBUG-unsigned.apk\` | \`org.telegram.messenger.debug\` | Telegram Web（standalone 构建）+ 使用官方 Pc 端登录 api，可绕过官方付费短信登录限制，验证码发送到其他已登录的 app；其余功能与 web 包相同；**未签名**，需自行 `apksigner sign` |"
             echo ""
             echo ""
             echo "<details>"
