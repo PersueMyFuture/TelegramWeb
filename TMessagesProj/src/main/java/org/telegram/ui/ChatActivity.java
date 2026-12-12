@@ -48098,12 +48098,13 @@ public class ChatActivity extends BaseFragment implements
         }
         final long reminderDialogId = message.getDialogId();
         final int reminderMessageId = message.getId();
-        String reminderText = "";
+        String reminderTextTemp = "";
         if (message.caption != null && message.caption.length() > 0) {
-            reminderText = message.caption.toString();
+            reminderTextTemp = message.caption.toString();
         } else if (message.messageText != null && message.messageText.length() > 0) {
-            reminderText = message.messageText.toString();
+            reminderTextTemp = message.messageText.toString();
         }
+        final String reminderText = reminderTextTemp;
         AlertsCreator.createScheduleDatePickerDialog(getParentActivity(), "定时提醒", dialog_id, -1, 0, true, (notify, scheduleDate, scheduleRepeatPeriod) -> {
             if (scheduleDate <= 0) {
                 return;

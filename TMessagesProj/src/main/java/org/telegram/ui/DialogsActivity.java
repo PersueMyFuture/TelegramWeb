@@ -13730,11 +13730,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         io.add(R.drawable.menu_premium_clock_add, "待提醒消息", () -> presentFragment(new ReminderListActivity()));
         final int remindersCount = org.telegram.messenger.MessageReminder.countAll();
-        if (remindersCount > 0 && io.getChildCount() > 0) {
-            final android.view.View lastItem = io.getChildAt(io.getChildCount() - 1);
-            if (lastItem instanceof org.telegram.ui.ActionBar.ActionBarMenuSubItem) {
+        if (remindersCount > 0) {
+            final org.telegram.ui.ActionBar.ActionBarMenuSubItem lastItem = io.getLast();
+            if (lastItem != null) {
                 final org.telegram.ui.Components.ReminderBadge badge = new org.telegram.ui.Components.ReminderBadge(getContext());
-                ((android.view.ViewGroup) lastItem).addView(badge, LayoutHelper.createFrame(18, 18, Gravity.CENTER_VERTICAL | Gravity.END, 0, 0, dp(18), 0));
+                lastItem.addView(badge, LayoutHelper.createFrame(18, 18, Gravity.CENTER_VERTICAL | Gravity.END, 0, 0, dp(18), 0));
                 badge.setCount(remindersCount);
             }
         }
