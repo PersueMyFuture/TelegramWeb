@@ -36,6 +36,22 @@ public class MessageReminder {
         }
     }
 
+
+    public static int countAll() {
+        return getList().length();
+    }
+
+    public static int countForDialog(long dialogId) {
+        final org.json.JSONArray list = getList();
+        int count = 0;
+        for (int i = 0; i < list.length(); i++) {
+            if (list.optJSONObject(i) != null && list.optJSONObject(i).optLong("d") == dialogId) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     public static long getReminderTime(long dialogId, int messageId) {
         if (cache == null) {
             rebuildCache();

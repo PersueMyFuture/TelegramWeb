@@ -469,6 +469,7 @@ public class ChatActivity extends BaseFragment implements
     private ActionBarMenu.LazyItem attachItem;
     private ActionBarMenuItem.Item savedChatsItem, savedChatsGap;;
     private ActionBarMenuItem headerItem;
+    private org.telegram.ui.Components.ReminderBadge reminderBadge;
     protected ActionBarMenuItem searchItem;
     protected ActionBarMenuItem topicCreateItem;
     private ActionBarMenuItem topicsPanelItem;
@@ -31395,7 +31396,19 @@ public class ChatActivity extends BaseFragment implements
 
     Bulletin.Delegate bulletinDelegate;
 
+    private void updateReminderBadge() {
+        if (headerItem == null) {
+            return;
+        }
+        if (reminderBadge == null) {
+            reminderBadge = new org.telegram.ui.Components.ReminderBadge(getContext());
+            headerItem.addView(reminderBadge, LayoutHelper.createFrame(18, 18, android.view.Gravity.TOP | android.view.Gravity.END, -3, 3, 0, 0));
+        }
+        reminderBadge.setCount(org.telegram.messenger.MessageReminder.countForDialog(dialog_id));
+    }
+
     private void updateReminderMenuItem() {
+        updateReminderBadge();
         if (reminderMenuItem != null) {
             reminderMenuItem.setVisibility(org.telegram.messenger.MessageReminder.getList().length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
         }
