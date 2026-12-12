@@ -3844,8 +3844,8 @@ public class ChatActivity extends BaseFragment implements
                     final boolean whitelisted = !org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id);
                     org.telegram.messenger.OtherFeatures.setDndWhitelisted(dialog_id, whitelisted);
                     updateDndWhitelistBanner();
+                    updateDndWhitelistMenuItem();
                     if (dndWhitelistItem != null) {
-                        dndWhitelistItem.text = whitelisted ? "移出免打扰白名单" : "加入免打扰白名单";
                         dndWhitelistItem.icon = R.drawable.msg_mute;
                     }
                     BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.raw.contact_check, whitelisted ? "已加入免打扰白名单" : "已移出免打扰白名单").show();
@@ -31405,6 +31405,7 @@ public class ChatActivity extends BaseFragment implements
     public void onResume() {
         super.onResume();
         updateDndWhitelistBanner();
+        updateDndWhitelistMenuItem();
         updateReminderMenuItem();
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
@@ -48023,6 +48024,12 @@ public class ChatActivity extends BaseFragment implements
             return;
         }
         dndWhitelistBanner.setTranslationY(0);
+    }
+
+    private void updateDndWhitelistMenuItem() {
+        if (dndWhitelistItem != null) {
+            dndWhitelistItem.text = org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id) ? "移出免打扰白名单" : "加入免打扰白名单";
+        }
     }
 
     private void updateDndWhitelistBanner() {
