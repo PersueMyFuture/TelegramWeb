@@ -17384,19 +17384,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         }
         CharSequence subtitle = photoSubtitleBase;
         if (OtherFeatures.isShowSpeed()) {
-            CharSequence speed = null;
-            try {
-                if (videoPlayer != null && currentMessageObject != null) {
-                    final long duration = videoPlayer.getDuration();
-                    final long buffered = videoPlayer.getBufferedPosition();
-                    final long size = currentMessageObject.getSize();
-                    if (duration > 0 && buffered > 0 && size > 0) {
-                        final long bytes = buffered * size / duration;
-                        speed = TransferSpeed.formatKey("v" + currentMessageObject.getId(), bytes);
-                    }
-                }
-            } catch (Exception ignore) {
-            }
+            CharSequence speed = TransferSpeed.networkSpeed();
             if (speed != null) {
                 subtitle = (subtitle == null || subtitle.length() == 0 ? "" : subtitle + " · ") + speed;
             }

@@ -43,6 +43,40 @@ public class TransferSpeed {
         return format((long) entry[2]);
     }
 
+
+    private static long networkBytes;
+    private static long networkLastTime;
+    private static double networkSpeed;
+
+    public static synchronized void addNetworkBytes(long bytes) {
+        if (bytes <= 0) {
+            return;
+        }
+        networkBytes += bytes;
+        final long now = SystemClock.elapsedRealtime();
+        final long dt = now - networkLastTime;
+        if (networkLastTime == 0) {
+            networkLastTime = now;
+            return;
+        }
+        if (dt >= 500) {
+            final double speed = networkBytes * 1000.0 / dt;
+            networkSpeed = networkSpeed == 0 ? speed : networkSpeed * 0.5 + speed * 0.5;
+            networkBytes = 0;
+            networkLastTime = now;
+        }
+    }
+
+    public static synchronized String networkSpeed() {
+        if (!OtherFeatures.isShowSpeed()) {
+            return null;
+        }
+        if (networkLastTime == 0 || SystemClock.elapsedRealtime() - networkLastTime > 2500) {
+            return null;
+        }
+        return networkSpeed > 0 ? format((long) networkSpeed) : null;
+    }
+
     public static String format(long bitsPerSecond) {
         if (bitsPerSecond <= 0) {
             return null;

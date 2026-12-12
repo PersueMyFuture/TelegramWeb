@@ -362,6 +362,9 @@ public class FileStreamLoadOperation implements DataSource, FileLoadOperationStr
      */
     protected final void bytesTransferred(int bytesTransferred) {
         DataSpec dataSpec = castNonNull(this.dataSpec);
+        if (isNetwork) {
+            TransferSpeed.addNetworkBytes(bytesTransferred);
+        }
         for (int i = 0; i < listenerCount; i++) {
             listeners
                     .get(i)
