@@ -343,7 +343,7 @@ public class ReminderListActivity extends BaseFragment {
                 case VIEW_TYPE_INFO: {
                     TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
                     cell.setText(items.isEmpty()
-                            ? "还没有定时提醒。在聊天里长按消息，选择「定时提醒」即可添加。"
+                            ? "还没有定时提醒。在聊天里打开消息菜单，选择「定时提醒」即可添加。"
                             : "点击提醒可跳转到对应消息，长按可删除。");
                     break;
                 }
