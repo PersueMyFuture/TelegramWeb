@@ -48045,6 +48045,9 @@ public class ChatActivity extends BaseFragment implements
         }
         final android.widget.EditText editText = new android.widget.EditText(getParentActivity());
         editText.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        editText.setSingleLine(false);
+        editText.setHorizontallyScrolling(false);
+        editText.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_ENTER_ACTION);
         editText.setMinLines(3);
         editText.setMaxLines(8);
         editText.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
