@@ -9311,6 +9311,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             dndFallbackBanner.setText(title + "  \u00b7  " + sub);
         }
         dndFallbackBanner.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show && viewPages != null && viewPages.length > 0 && viewPages[0] != null) {
+            final RecyclerListView list = viewPages[0].listView;
+            list.post(() -> {
+                if (list.getLayoutManager() instanceof LinearLayoutManager) {
+                    final LinearLayoutManager lm = (LinearLayoutManager) list.getLayoutManager();
+                    if (lm.findFirstVisibleItemPosition() == 0) {
+                        lm.scrollToPositionWithOffset(0, 0);
+                    }
+                }
+            });
+        }
         positionDndFallbackBanner();
         checkUi_chatListViewPaddingsBottom();
     }
