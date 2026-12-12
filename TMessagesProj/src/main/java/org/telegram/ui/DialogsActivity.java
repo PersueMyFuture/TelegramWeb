@@ -9280,6 +9280,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             top = actionBar.getHeight();
         }
         dndFallbackBanner.setTranslationY(top + dp(6));
+        dndFallbackBanner.post(() -> checkUi_chatListViewPaddingsBottom());
     }
 
     private void updateDndFallbackBanner() {
@@ -14371,7 +14372,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private void checkUi_chatListViewPaddingsBottom() {
         if (viewPages != null) {
             final int listPaddingBottom = calculateListViewPaddingBottom();
-            final int dndExtraTop = dndFallbackBanner != null && dndFallbackBanner.getVisibility() == View.VISIBLE ? dp(46) : 0;
+            final int dndExtraTop = dndFallbackBanner != null && dndFallbackBanner.getVisibility() == View.VISIBLE
+                    ? Math.max(dp(46), dndFallbackBanner.getMeasuredHeight() + dp(14)) : 0;
             for (int i = 0; i < viewPages.length; i++) {
                 if (viewPages[i] != null) {
                     viewPages[i].listView.setPadding(0, viewPages[i].listView.topPadding + dndExtraTop, 0, listPaddingBottom);
