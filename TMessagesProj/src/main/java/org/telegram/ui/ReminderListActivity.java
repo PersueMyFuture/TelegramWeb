@@ -239,7 +239,7 @@ public class ReminderListActivity extends BaseFragment {
         showDialog(builder.create());
     }
 
-    private class ReminderCell extends FrameLayout {
+    private class ReminderCell extends android.widget.LinearLayout {
         private final TextView textView;
         private final TextView subtitleView;
         private final Paint dividerPaint = new Paint();
@@ -248,21 +248,23 @@ public class ReminderListActivity extends BaseFragment {
 
         ReminderCell(Context context) {
             super(context);
+            setOrientation(VERTICAL);
             setWillNotDraw(false);
+            setPadding(dp(21), dp(10), dp(21), dp(10));
             backgroundPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
             dividerPaint.setColor(Theme.getColor(Theme.key_divider));
             textView = new TextView(context);
             textView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 15);
             textView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-            textView.setSingleLine(true);
+            textView.setMaxLines(4);
             textView.setEllipsize(TextUtils.TruncateAt.END);
-            addView(textView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 21, 10, 21, 0));
+            addView(textView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
             subtitleView = new TextView(context);
             subtitleView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 12);
             subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText3));
             subtitleView.setSingleLine(true);
             subtitleView.setEllipsize(TextUtils.TruncateAt.END);
-            addView(subtitleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 21, 32, 21, 0));
+            addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 3, 0, 0));
         }
 
         void set(String text, String subtitle, boolean divider) {
@@ -270,11 +272,6 @@ public class ReminderListActivity extends BaseFragment {
             textView.setText(text);
             subtitleView.setText(subtitle);
             invalidate();
-        }
-
-        @Override
-        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(dp(58), MeasureSpec.EXACTLY));
         }
 
         @Override
