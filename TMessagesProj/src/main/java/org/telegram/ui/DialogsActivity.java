@@ -7602,6 +7602,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 onlyDialogsAdapter = false;
             } else {
                 onlyDialogsAdapter = onlyDialogsAdapter();
+                if (!onlySelect && communityId == 0 && searchViewPager != null && getMessagesController().getDialogFilters().size() <= 1) {
+                    // 没有自定义文件夹的账号首次打开搜索：仍显示分类标签
+                    onlyDialogsAdapter = false;
+                }
             }
             if (searchViewPager != null) {
                 searchViewPager.showOnlyDialogsAdapter(onlyDialogsAdapter);
