@@ -9282,7 +9282,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         final boolean dnd = org.telegram.messenger.OtherFeatures.isDndActiveNow();
         final boolean tabsVisible = filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE;
-        final boolean show = dnd && !tabsVisible && initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect && !isArchive();
+        final boolean searching = searchIsShowed || (searchViewPager != null && searchViewPager.getVisibility() == View.VISIBLE);
+        final boolean show = dnd && !tabsVisible && !searching && initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect && !isArchive();
         if (show) {
             final String title;
             if (org.telegram.messenger.OtherFeatures.isDndManual()) {
@@ -9315,7 +9316,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final MessagesController.DialogFilter filter = getUnreadOnlyBannerFilter();
         bannerSelectedType = -1;
         final boolean unreadOnlyVisible = filter != null && getMessagesController().getDialogFilters().size() > 1 && getMessagesController().isFilterUnreadOnly(filter);
-        final boolean dndVisible = org.telegram.messenger.OtherFeatures.isDndActiveNow();
+        final boolean searchingNow = searchIsShowed || (searchViewPager != null && searchViewPager.getVisibility() == View.VISIBLE);
+        final boolean dndVisible = org.telegram.messenger.OtherFeatures.isDndActiveNow() && !searchingNow;
         filterTabsView.setUnreadOnlyBannerVisible(unreadOnlyVisible || dndVisible, animated && filterTabsView.getVisibility() == View.VISIBLE);
         if (dndVisible) {
             final String dndBannerTitle;
