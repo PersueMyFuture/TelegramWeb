@@ -181,6 +181,7 @@ import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessageSuggestionParams;
 import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.OtherFeatures;
 import org.telegram.messenger.TransferSpeed;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
