@@ -328,6 +328,7 @@ public class ReminderListActivity extends BaseFragment {
                     view = new ReminderCell(parent.getContext());
                     break;
             }
+            view.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             return new RecyclerListView.Holder(view);
         }
 
