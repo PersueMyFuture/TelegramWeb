@@ -21725,7 +21725,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (currentMessageObject != null && !currentMessageObject.notime && timeWidth > 0) {
             final long reminderTime = MessageReminder.getReminderTime(currentMessageObject.getDialogId(), currentMessageObject.getId());
             if (reminderTime > 0) {
-                final CharSequence label = "\u23F0 " + android.text.format.DateFormat.format("HH:mm", reminderTime);
+                final java.util.Calendar reminderCal = java.util.Calendar.getInstance();
+                reminderCal.setTimeInMillis(reminderTime);
+                final java.util.Calendar nowCal = java.util.Calendar.getInstance();
+                final boolean sameDay = reminderCal.get(java.util.Calendar.YEAR) == nowCal.get(java.util.Calendar.YEAR)
+                        && reminderCal.get(java.util.Calendar.DAY_OF_YEAR) == nowCal.get(java.util.Calendar.DAY_OF_YEAR);
+                final CharSequence label = "\u23F0 " + android.text.format.DateFormat.format(sameDay ? "HH:mm" : "MM-dd HH:mm", reminderTime);
                 final int oldColor = Theme.chat_timePaint.getColor();
                 Theme.chat_timePaint.setColor(Theme.getColor(Theme.key_chat_messageLinkIn));
                 canvas.drawText(label.toString(), getTimeX() + timeWidth + dp(6), getTimeY() + dp(11), Theme.chat_timePaint);
