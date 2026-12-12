@@ -511,6 +511,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private boolean downloadsItemVisible;
     public ActionBarMenuItem searchItem;
     private ActionBarMenuItem optionsItem;
+    private org.telegram.ui.Components.ReminderBadge dialogsReminderBadge;
     private ActionBarMenuItem speedItem;
     public static boolean switchingTheme;
     private ActionBarMenuItem doneItem;
@@ -3391,6 +3392,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
             optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
+            dialogsReminderBadge = new org.telegram.ui.Components.ReminderBadge(context);
+            optionsItem.addView(dialogsReminderBadge, LayoutHelper.createFrame(18, 18, Gravity.TOP | Gravity.END, -3, 3, 0, 0));
             optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
             optionsItem.setOnClickListener(v -> {
                 getContactsController().loadGlobalPrivacySetting();
@@ -7101,6 +7104,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        if (dialogsReminderBadge != null) {
+            dialogsReminderBadge.setCount(org.telegram.messenger.MessageReminder.countAll());
+        }
         updateDndFallbackBanner();
         listViewTick();
         if (dialogStoriesCell != null) {
@@ -13701,6 +13707,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void showItemOptions() {
+        if (dialogsReminderBadge != null) {
+            dialogsReminderBadge.setCount(org.telegram.messenger.MessageReminder.countAll());
+        }
         ItemOptions io = ItemOptions.makeOptions(this, optionsItem);
         io.setColors(getThemedColor(Theme.key_actionBarDefaultTitle), getThemedColor(Theme.key_actionBarDefaultTitle));
         io.setDimAlpha(0x08);
