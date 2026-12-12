@@ -2102,6 +2102,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             t -= dp(5 * Math.max(filterTabsVisibility, topPanelsVisibility));
             additionalPadding -= dp(5 * Math.max(filterTabsVisibility, topPanelsVisibility));
 
+            if (parentPage.dialogsType == DIALOGS_TYPE_DEFAULT && dndFallbackBanner != null && dndFallbackBanner.getVisibility() == View.VISIBLE && !searchIsShowed) {
+                t += Math.max(dp(46), dndFallbackBanner.getMeasuredHeight() + dp(14));
+            }
             final int b = calculateListViewPaddingBottom();
             if (t != topPadding || b != getPaddingBottom()) {
                 setTopGlowOffset(t);
@@ -14388,11 +14391,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private void checkUi_chatListViewPaddingsBottom() {
         if (viewPages != null) {
             final int listPaddingBottom = calculateListViewPaddingBottom();
-            final int dndExtraTop = dndFallbackBanner != null && dndFallbackBanner.getVisibility() == View.VISIBLE
-                    ? Math.max(dp(46), dndFallbackBanner.getMeasuredHeight() + dp(14)) : 0;
             for (int i = 0; i < viewPages.length; i++) {
                 if (viewPages[i] != null) {
-                    viewPages[i].listView.setPadding(0, viewPages[i].listView.topPadding + dndExtraTop, 0, listPaddingBottom);
+                    viewPages[i].listView.requestLayout();
+                    viewPages[i].listView.setPadding(0, viewPages[i].listView.topPadding, 0, listPaddingBottom);
                 }
             }
         }
