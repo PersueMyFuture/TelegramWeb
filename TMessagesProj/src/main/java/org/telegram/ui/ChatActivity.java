@@ -48028,7 +48028,7 @@ public class ChatActivity extends BaseFragment implements
 
     private void updateDndWhitelistMenuItem() {
         if (dndWhitelistItem != null) {
-            dndWhitelistItem.text = org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id) ? "移出免打扰白名单" : "加入免打扰白名单";
+            dndWhitelistItem.setText(org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id) ? "移出免打扰白名单" : "加入免打扰白名单");
         }
     }
 
