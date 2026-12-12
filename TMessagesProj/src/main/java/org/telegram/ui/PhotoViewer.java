@@ -181,6 +181,7 @@ import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessageSuggestionParams;
 import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.TransferSpeed;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
@@ -14686,7 +14687,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             if (!newMessageObject.isQuickReply() && !newMessageObject.isSponsored() && newMessageObject.messageOwner != null) {
                 subtitle = LocaleController.formatDateAudio(newMessageObject.messageOwner.date, false);
             }
-            actionBarContainer.setSubtitle(subtitle, animated);
+            setPhotoSubtitle(subtitle, animated);
 
             boolean isInvoice = newMessageObject.isInvoice();
             boolean noforwards = MessagesController.getInstance(currentAccount).isPeerNoForwards(newMessageObject.getDialogId()) || (newMessageObject.messageOwner != null && newMessageObject.messageOwner.noforwards) || newMessageObject.hasRevealedExtendedMedia();
@@ -14988,9 +14989,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 title = DialogObject.getName(avatarsDialogId);
                 ImageLocation imageLocation = imagesArrLocations.get(index);
                 if (imageLocation != null && imageLocation.photo != null) {
-                    actionBarContainer.setSubtitle(LocaleController.formatDateTime(imageLocation.photo.date, true), animated);
+                    setPhotoSubtitle(LocaleController.formatDateTime(imageLocation.photo.date, true), animated);
                 } else {
-                    actionBarContainer.setSubtitle("", animated);
+                    setPhotoSubtitle("", animated);
                 }
                 menuItem.showSubItem(gallery_menu_report);
             }
@@ -17354,6 +17355,52 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         }
 
         return openPhoto(null, fileLocation, imageLocation, null, null, null, photos, index, provider, chatActivity, 0, 0, 0, true, null, null);
+    }
+
+    private CharSequence photoSubtitleBase;
+    private final Runnable photoSpeedRunnable = new Runnable() {
+        @Override
+        public void run() {
+            renderPhotoSubtitle(false);
+            if (parentActivity != null) {
+                AndroidUtilities.runOnUIThread(this, 1000);
+            }
+        }
+    };
+
+    private void setPhotoSubtitle(CharSequence subtitle, boolean animated) {
+        photoSubtitleBase = subtitle;
+        renderPhotoSubtitle(animated);
+        AndroidUtilities.cancelRunOnUIThread(photoSpeedRunnable);
+        if (OtherFeatures.isShowSpeed() && parentActivity != null) {
+            AndroidUtilities.runOnUIThread(photoSpeedRunnable, 1000);
+        }
+    }
+
+    private void renderPhotoSubtitle(boolean animated) {
+        if (actionBarContainer == null) {
+            return;
+        }
+        CharSequence subtitle = photoSubtitleBase;
+        if (OtherFeatures.isShowSpeed()) {
+            CharSequence speed = null;
+            try {
+                if (videoPlayer != null && currentMessageObject != null) {
+                    final long duration = videoPlayer.getDuration();
+                    final long buffered = videoPlayer.getBufferedPosition();
+                    final long size = currentMessageObject.getSize();
+                    if (duration > 0 && buffered > 0 && size > 0) {
+                        final long bytes = buffered * size / duration;
+                        speed = TransferSpeed.formatKey("v" + currentMessageObject.getId(), bytes);
+                    }
+                }
+            } catch (Exception ignore) {
+            }
+            if (speed != null) {
+                subtitle = (subtitle == null || subtitle.length() == 0 ? "" : subtitle + " · ") + speed;
+            }
+        }
+        actionBarContainer.setSubtitle(subtitle, animated);
     }
 
     private int aboutToSwitchTo;
