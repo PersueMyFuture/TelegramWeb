@@ -21733,7 +21733,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 final CharSequence label = "\u23F0 " + android.text.format.DateFormat.format(sameDay ? "HH:mm" : "MM-dd HH:mm", reminderTime);
                 final int oldColor = Theme.chat_timePaint.getColor();
                 Theme.chat_timePaint.setColor(Theme.getColor(Theme.key_chat_messageLinkIn));
-                canvas.drawText(label.toString(), getTimeX() + timeWidth + dp(6), getTimeY() + dp(11), Theme.chat_timePaint);
+                // 画在时间行上方并右对齐，避免被频道转发按钮/浏览数遮挡
+                final float labelWidth = Theme.chat_timePaint.measureText(label.toString());
+                final float labelX = Math.max(getTimeX(), getTimeX() + timeWidth - labelWidth);
+                canvas.drawText(label.toString(), labelX, getTimeY() - dp(3), Theme.chat_timePaint);
                 Theme.chat_timePaint.setColor(oldColor);
             }
         }
