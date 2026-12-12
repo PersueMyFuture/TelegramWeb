@@ -7602,10 +7602,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 onlyDialogsAdapter = false;
             } else {
                 onlyDialogsAdapter = onlyDialogsAdapter();
-                if (!onlyDialogsAdapter && getMessagesController().getDialogFilters().size() <= 1) {
-                    // 没有自定义聊天文件夹的账号：搜索结果只保留聊天列表，不显示分类标签
-                    onlyDialogsAdapter = true;
-                }
             }
             if (searchViewPager != null) {
                 searchViewPager.showOnlyDialogsAdapter(onlyDialogsAdapter);
