@@ -511,7 +511,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private boolean downloadsItemVisible;
     public ActionBarMenuItem searchItem;
     private ActionBarMenuItem optionsItem;
-    private org.telegram.ui.Components.ReminderBadge dialogsReminderBadge;
     private ActionBarMenuItem speedItem;
     public static boolean switchingTheme;
     private ActionBarMenuItem doneItem;
@@ -3392,8 +3391,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
             optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
-            dialogsReminderBadge = new org.telegram.ui.Components.ReminderBadge(context);
-            optionsItem.addView(dialogsReminderBadge, LayoutHelper.createFrame(18, 18, Gravity.TOP | Gravity.END, -3, 3, 0, 0));
             optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
             optionsItem.setOnClickListener(v -> {
                 getContactsController().loadGlobalPrivacySetting();
@@ -7104,9 +7101,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
-        if (dialogsReminderBadge != null) {
-            dialogsReminderBadge.setCount(org.telegram.messenger.MessageReminder.countAll());
-        }
         updateDndFallbackBanner();
         listViewTick();
         if (dialogStoriesCell != null) {
@@ -13712,6 +13706,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         io.setDimAlpha(0x08);
 
         io.add(R.drawable.menu_premium_clock_add, "待提醒消息", () -> presentFragment(new ReminderListActivity()));
+        final int remindersCount = org.telegram.messenger.MessageReminder.countAll();
+        if (remindersCount > 0 && io.getChildCount() > 0) {
+            final android.view.View lastItem = io.getChildAt(io.getChildCount() - 1);
+            if (lastItem instanceof org.telegram.ui.ActionBar.ActionBarMenuSubItem) {
+                final org.telegram.ui.Components.ReminderBadge badge = new org.telegram.ui.Components.ReminderBadge(getContext());
+                ((android.view.ViewGroup) lastItem).addView(badge, LayoutHelper.createFrame(18, 18, Gravity.CENTER_VERTICAL | Gravity.END, 0, 0, dp(18), 0));
+                badge.setCount(remindersCount);
+            }
+        }
         io.addGap();
 
         final Activity activity = getParentActivity();

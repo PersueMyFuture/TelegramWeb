@@ -31397,12 +31397,12 @@ public class ChatActivity extends BaseFragment implements
     Bulletin.Delegate bulletinDelegate;
 
     private void updateReminderBadge() {
-        if (headerItem == null) {
+        if (reminderMenuItem == null) {
             return;
         }
         if (reminderBadge == null) {
             reminderBadge = new org.telegram.ui.Components.ReminderBadge(getContext());
-            headerItem.addView(reminderBadge, LayoutHelper.createFrame(18, 18, android.view.Gravity.TOP | android.view.Gravity.END, -3, 3, 0, 0));
+            reminderMenuItem.addView(reminderBadge, LayoutHelper.createFrame(18, 18, android.view.Gravity.TOP | android.view.Gravity.END, -3, 3, 0, 0));
         }
         reminderBadge.setCount(org.telegram.messenger.MessageReminder.countForDialog(dialog_id));
     }
