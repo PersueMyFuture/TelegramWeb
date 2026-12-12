@@ -85,7 +85,18 @@ public class ReminderListActivity extends BaseFragment {
         listView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
         listView.setVerticalScrollBarEnabled(false);
         listView.setAdapter(adapter = new ListAdapter());
+        listView.setPadding(0, 0, 0, dp(76));
         frameLayout.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+
+        final TextView createButton = new TextView(context);
+        createButton.setText("新建自定义提醒");
+        createButton.setGravity(android.view.Gravity.CENTER);
+        createButton.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 15);
+        createButton.setTypeface(AndroidUtilities.bold());
+        createButton.setTextColor(0xffffffff);
+        createButton.setBackground(Theme.createRoundRectDrawable(dp(10), Theme.getColor(Theme.key_featuredStickers_addButton)));
+        createButton.setOnClickListener(v -> showCreateCustomReminder());
+        frameLayout.addView(createButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, android.view.Gravity.BOTTOM | android.view.Gravity.FILL_HORIZONTAL, 16, 0, 16, 16));
 
         listView.setOnItemClickListener((view, position) -> {
             if (adapter.isRow(position)) {
@@ -200,8 +211,13 @@ public class ReminderListActivity extends BaseFragment {
         }
         final EditText editText = new EditText(context);
         editText.setHint("提醒内容");
-        editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        editText.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        editText.setSingleLine(false);
+        editText.setHorizontallyScrolling(false);
+        editText.setImeOptions(EditorInfo.IME_FLAG_NO_ENTER_ACTION);
+        editText.setMinLines(3);
+        editText.setMaxLines(8);
+        editText.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
         editText.setTextSize(16);
         final FrameLayout container = new FrameLayout(context);
         container.setPadding(dp(20), dp(8), dp(20), 0);
