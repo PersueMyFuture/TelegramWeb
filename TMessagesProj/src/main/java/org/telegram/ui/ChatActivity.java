@@ -48039,6 +48039,37 @@ public class ChatActivity extends BaseFragment implements
         dndWhitelistBanner.setTranslationY(0);
     }
 
+    private void showReminderTextDialog(long reminderDialogId, int reminderMessageId, String defaultText, long time) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        final android.widget.EditText editText = new android.widget.EditText(getParentActivity());
+        editText.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        editText.setMinLines(3);
+        editText.setMaxLines(8);
+        editText.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+        editText.setHint("提醒文字（可换行，留空则用消息内容）");
+        editText.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(8), AndroidUtilities.dp(12), AndroidUtilities.dp(8));
+        editText.setText(defaultText == null ? "" : defaultText);
+        editText.setSelection(editText.length());
+        final android.widget.FrameLayout container = new android.widget.FrameLayout(getParentActivity());
+        container.addView(editText, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, android.view.Gravity.TOP, 4, 4, 4, 4));
+
+        final org.telegram.ui.ActionBar.AlertDialog.Builder builder = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity());
+        builder.setTitle("定时提醒");
+        builder.setView(container);
+        builder.setPositiveButton("确定", (dialog, which) -> {
+            final String text = editText.getText().toString();
+            org.telegram.messenger.MessageReminder.schedule(getParentActivity(), currentAccount, reminderDialogId, reminderMessageId, text.isEmpty() ? defaultText : text, time);
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, "已设置定时提醒").show();
+            updateReminderMenuItem();
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        final org.telegram.ui.ActionBar.AlertDialog dialog = builder.create();
+        dialog.setOnShowListener(d -> AndroidUtilities.showKeyboard(editText));
+        showDialog(dialog);
+    }
+
     private void updateDndWhitelistMenuItem() {
         if (dndWhitelistItem != null) {
             dndWhitelistItem.setText(org.telegram.messenger.OtherFeatures.isDndWhitelisted(dialog_id) ? "移出免打扰白名单" : "加入免打扰白名单");
@@ -48074,9 +48105,7 @@ public class ChatActivity extends BaseFragment implements
                 BulletinFactory.of(this).createSimpleBulletin(R.raw.error, "请选择未来的时间").show();
                 return;
             }
-            org.telegram.messenger.MessageReminder.schedule(getParentActivity(), currentAccount, reminderDialogId, reminderMessageId, reminderText, time);
-            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, "已设置定时提醒").show();
-            updateReminderMenuItem();
+            showReminderTextDialog(reminderDialogId, reminderMessageId, reminderText, time);
         }, null, new AlertsCreator.ScheduleDatePickerColors(themeDelegate), themeDelegate);
     }
 
