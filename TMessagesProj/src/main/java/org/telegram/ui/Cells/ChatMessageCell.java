@@ -6569,7 +6569,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
             }
             if (drawSideButton == 1 && OtherFeatures.isHideChannelForwardArrowEnabled()
-                    && ChatObject.isChannelAndNotMegaGroup(messageObject.getDialogId(), currentAccount)) {
+                    && ChatObject.isChannelAndNotMegaGroup(messageObject.getChatId(), currentAccount)) {
                 drawSideButton = 0;
             }
             drawSummarizeButton = TranslateController.isSummarizable(messageObject);
@@ -11042,7 +11042,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     pressedSideButton != SIDE_BUTTON_SPONSORED_MORE
                 ) {
                     final boolean suppressQuickShare = OtherFeatures.isHideChannelForwardQuickShareEnabled()
-                            && ChatObject.isChannelAndNotMegaGroup(currentMessageObject.getDialogId(), currentAccount);
+                            && ChatObject.isChannelAndNotMegaGroup(currentMessageObject.getChatId(), currentAccount);
                     if (!suppressQuickShare) {
                         delegate.didQuickShareStart(this, lastTouchX, lastTouchY);
                         inQuickShareMode = true;
