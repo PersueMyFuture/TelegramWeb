@@ -500,10 +500,10 @@ public class OtherFeaturesActivity extends BaseFragment {
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_STREAM_ALL_VIDEO, "流式播放所有视频", "默认开启。文件格式发送的视频也支持边下边看（需要服务器允许流式传输，或文件本身是视频格式）。"));
         items.add(new ItemInner(VIEW_TYPE_SETTINGS, ID_VIDEO_PREVIEW_QUALITY, "视频预览默认画质", videoQualityLabel(OtherFeatures.getVideoPreviewQuality(), true)));
         items.add(new ItemInner(VIEW_TYPE_SETTINGS, ID_VIDEO_DOWNLOAD_QUALITY, "视频下载默认画质", videoQualityLabel(OtherFeatures.getVideoDownloadQuality(), false)));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MX, "视频手势增强 (MX Player)", "开启后视频播放支持：左右滑跳进度、左半屏上下滑调亮度、右半屏上下滑调音量、长按 2 倍速、进度条旁上/下一个按钮；关闭恢复默认。"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_MX, "视频手势增强 (MX Player)", "开启后视频播放支持 MX Player 风格手势：左右滑快进/快退、左半屏上下滑调亮度、右半屏上下滑调音量、长按 2 倍速；关闭恢复默认触控。媒体切换按钮由「隐藏媒体预览器切换按钮」单独控制。"));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_PULL, "下拉切换频道/话题", "开启后在频道/话题页顶部继续下拉会跳到下一个未读频道/话题；关闭后不再触发。"));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_UNARCHIVE_SWIPE, "禁用归档列表滑动取消归档", "开启后在归档聊天列表里左右滑动不会再取消归档，只能通过菜单操作。"));
-        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_HIDE_NAV, "隐藏媒体预览器上下切换按钮", "开启后图片/视频查看器不显示左右切换箭头；视频改为点击右下角进度文字：当前时间为上一个，总时间为下一个。"));
+        items.add(new ItemInner(VIEW_TYPE_CHECK, ID_HIDE_NAV, "隐藏媒体预览器切换按钮", "默认关闭。关闭时图片/视频查看器显示左右切换按钮；视频播放时只能通过按钮切换上一个/下一个，点按屏幕左右边缘不会切换（图片仍可点按边缘切换）。开启后隐藏这些切换按钮，图片和视频均可点按屏幕左右边缘切换。"));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_SPEED, "传输速度显示", "在文件气泡、下载列表和视频播放器日期旁显示当前上传/下载速度。"));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_DOUBLE_TAP_TEXT, "双击消息查看全文", "开启后双击带文字的消息进入全屏文本页（类似微信），取代默认的双击回应。"));
         items.add(new ItemInner(VIEW_TYPE_CHECK, ID_BUBBLE_AVATARS, "消息气泡显示头像", "开启后所有聊天的消息气泡旁都显示头像，对方在左、自己在右（类似微信）；关闭恢复默认。"));
